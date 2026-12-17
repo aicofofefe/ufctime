@@ -16,9 +16,43 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check API connections
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import socket
+
+          expected = "https://lvdedvzjxdxkjixkhpiq.supabase.co"
+          url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+          failed = False
+
+          if url not in (expected, expected + "/rest/v1"):
+              print("SUPABASE_URL configuration: FAILED")
+              failed = True
+          else:
+              print("SUPABASE_URL configuration: OK")
+
+          for name, host in [
+              ("ESPN", "site.api.espn.com"),
+              ("Supabase", "lvdedvzjxdxkjixkhpiq.supabase.co")
+          ]:
+              try:
+                  socket.getaddrinfo(host, 443)
+                  print(name + " DNS: OK")
+              except OSError:
+                  print(name + " DNS: FAILED")
+                  failed = True
+
+          if failed:
+              raise SystemExit(1)
+          PY
 
       - name: Sync UFC data to Supabase
         env:
