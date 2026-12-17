@@ -1,4 +1,4 @@
-"""UFC ALERT 3.0 — ESPN scoreboard + optional fightcenter enrichment -> Supabase."""
+"""UFC ALERT 4.1 — ESPN scoreboard + optional fightcenter enrichment -> Supabase."""
 import json
 import os
 import re
@@ -20,7 +20,7 @@ CARD = {"early": "early_prelims", "prelim": "prelims", "main": "main_card",
 NAME_KO = {
     "Roque Conceição":"호키 콘세이상", "Nilson Rojas":"닐손 로하스",
     "Jon Jones":"존 존스", "Tom Aspinall":"톰 아스피날",
-    "Ciryl Gane":"시릴 간", "Alex Pereira":"알렉스 페레이라",
+    "Ciryl Gane":"시릴 간", "Alex Pereira":"알렉스 페레이라", "Sergei Pavlovich":"세르게이 파블로비치",
     "Magomed Ankalaev":"마고메드 안칼라예프", "Jiri Prochazka":"이리 프로하츠카",
     "Jiří Procházka":"이리 프로하츠카", "Jan Blachowicz":"얀 블라호비치",
     "Jamahal Hill":"자마할 힐", "Khalil Rountree Jr.":"칼릴 라운트리 주니어",
@@ -78,7 +78,7 @@ NAME_KO = {
 
 def request(url, headers=None, payload=None, timeout=25):
     req = Request(url, data=None if payload is None else json.dumps(payload).encode(),
-                  headers={"Accept":"application/json", "User-Agent":"UFC-ALERT/3.0", **(headers or {})},
+                  headers={"Accept":"application/json", "User-Agent":"UFC-ALERT/4.1", **(headers or {})},
                   method="GET" if payload is None else "POST")
     try:
         with urlopen(req, timeout=timeout) as response:
@@ -318,42 +318,162 @@ def valid_bout_times(bouts, event_time):
             and start-timedelta(hours=4) <= value <= start+timedelta(hours=18)
             and sum(other == value for _, other in parsed) == 1}
 
-def fight_result(bout, extra, people):
-    """Declare a winner only for a completed bout with an explicit winner flag.
-    Draws and no-contests are stored only if the source explicitly states them.
-    """
-    if state(bout) != "finished" and state(extra or {}) != "finished":
+def result_round(value):
+    if isinstance(value, dict):
+        value = value.get("number") or value.get("value") or value.get("displayValue")
+    if type(value) is int and 1 <= value <= 5:
+        return value
+    if isinstance(value, str):
+        match = re.fullmatch(r"\s*(?:round\s*|r\s*)?([1-5])\s*", value, re.I)
+        if match:
+            return int(match[1])
+    return None
+
+
+def finish_time(value):
+    # Clock format only; do not guess units or convert a running countdown.
+    if isinstance(value, dict):
+        value = value.get("displayValue") or value.get("displayName") or value.get("value")
+    if not isinstance(value, str):
         return None
-    status_fields = []
-    method = None
-    for obj in [extra or {}, bout]:
+    match = re.fullmatch(r"\s*([0-5]):([0-5][0-9])\s*", value)
+    if not match or int(match[1])*60+int(match[2]) > 300:
+        return None
+    return f"{int(match[1])}:{match[2]}"
+
+
+def one(values):
+    values = {v for v in values if v is not None}
+    return next(iter(values)) if len(values)==1 else None
+
+
+ROUND_IN_TEXT = re.compile(r"\b(?:round|rnd|rd|r)\s*([1-5])\b|\b([1-5])(?:st|nd|rd|th)\s+round\b", re.I)
+TIME_IN_TEXT = re.compile(r"(?<![\d:])([0-5]:[0-5]\d)(?![\d:])")
+
+
+def final_details(*objects):
+    explicit_rounds, periods, finish_times = set(), set(), set()
+    # Do not treat scheduled rounds or status.displayClock as actual elapsed finish time.
+    for obj in objects:
+        if state(obj) != "finished":
+            continue
         st = obj.get("status") or {}
-        result = st.get("result") or obj.get("result") or {}
-        for field in [result, st.get("type"), st.get("detail"), st.get("shortDetail"),
-                      obj.get("resultType"), obj.get("method")]:
+        typ = st.get("type") or {}
+        for raw in (st.get("period"), st.get("round")):
+            n=result_round(raw)
+            if n: periods.add(n)
+        for result in (st.get("result"), obj.get("result")):
+            if not isinstance(result,dict):
+                continue
+            for key in ("round","roundNumber","finishRound","endingRound","endRound"):
+                n=result_round(result.get(key))
+                if n: explicit_rounds.add(n)
+            for key in ("time","finishTime","endTime","roundTime","timeInRound","elapsedTime","timeElapsed"):
+                t=finish_time(result.get(key))
+                if t: finish_times.add(t)
+        for key in ("finishRound","endingRound","endRound"):
+            n=result_round(obj.get(key))
+            if n: explicit_rounds.add(n)
+        for key in ("finishTime","endTime","timeInRound"):
+            t=finish_time(obj.get(key))
+            if t: finish_times.add(t)
+        for st_text in (st.get("detail"),st.get("shortDetail"),typ.get("detail"),typ.get("shortDetail")):
+            if not isinstance(st_text,str):
+                continue
+            match=ROUND_IN_TEXT.search(st_text)
+            if match:
+                explicit_rounds.add(int(match[1] or match[2]))
+                for m in TIME_IN_TEXT.finditer(st_text):
+                    t=finish_time(m[1])
+                    if t: finish_times.add(t)
+    n=one(explicit_rounds) if explicit_rounds else one(periods)
+    t=one(finish_times) if n else None
+    return {**({"finish_round":n} if n is not None else {}),
+            **({"finish_time":t} if t is not None else {})}
+
+
+def fight_result(bout, extra, people):
+    """Record explicit result and actual ending information, never planned round counts."""
+    extra=extra or {}
+    # Match enrichment to the same fighter pair before using its results.
+    if bout_key(extra)!=bout_key(bout):
+        extra={}
+    if state(bout)!="finished":
+        if state(bout)=="live":
+            st=bout.get("status") or {}
+            n=result_round(st.get("period")) or result_round(st.get("round"))
+            return {"current_round":n} if n is not None else None
+        return None
+    status_fields=[]
+    method=None
+    for obj in [extra,bout]:
+        if state(obj)!="finished":
+            continue
+        st=obj.get("status") or {}
+        result=st.get("result") or obj.get("result") or {}
+        for field in [result,st.get("type"),st.get("detail"),st.get("shortDetail"),obj.get("resultType"),obj.get("method")]:
             if field:
                 status_fields.append(field)
         if not method:
-            if isinstance(result, dict):
-                method = textval(result.get("method") or result.get("displayName") or result.get("description"))
+            if isinstance(result,dict):
+                method=textval(result.get("method") or result.get("displayName") or result.get("description"))
             if not method:
-                method = textval(obj.get("method"))
-    text = json.dumps(status_fields, ensure_ascii=False).lower().replace("_", " ").replace("-", " ")
-    if re.search(r"\bno\s*contest\b|\bnot\s*contested\b", text):
-        return {"red":"no_contest","blue":"no_contest","method":method}
-    if re.search(r"\bdraw\b", text):
-        return {"red":"draw","blue":"draw","method":method}
-    by_person = {athlete_id(c):c for c in (extra or {}).get("competitors", [])}
-    winners = []
-    for i, p in enumerate(people):
-        alt = by_person.get(athlete_id(p)) or {}
-        if p.get("winner") is True or alt.get("winner") is True:
+                method=textval(obj.get("method"))
+    text=json.dumps(status_fields,ensure_ascii=False).lower().replace("_"," ").replace("-"," ")
+    details=final_details(extra,bout)
+    if re.search(r"\bno\s*contest\b|\bnot\s*contested\b",text):
+        return {"red":"no_contest","blue":"no_contest","method":method,**details}
+    if re.search(r"\bdraw\b",text):
+        return {"red":"draw","blue":"draw","method":method,**details}
+    by_person={athlete_id(c):c for c in extra.get("competitors",[])}
+    winners=[]
+    for i,person in enumerate(people):
+        alt=by_person.get(athlete_id(person)) or {}
+        if (state(bout)=="finished" and person.get("winner") is True) or (state(extra)=="finished" and alt.get("winner") is True):
             winners.append(i)
-    if len(winners) == 1:
-        return {"red":"win" if winners[0]==0 else "loss",
-                "blue":"win" if winners[0]==1 else "loss",
-                "method":method}
-    return {"red":"unknown","blue":"unknown","method":method}
+    if len(winners)==1:
+        return {"red":"win" if winners[0]==0 else "loss","blue":"loss" if winners[0]==0 else "win","method":method,**details}
+    return {"red":"unknown","blue":"unknown","method":method,**details}
+
+
+def merge_finished_result(old, new):
+    if not isinstance(old,dict) or not isinstance(new,dict):
+        return new
+    if new.get("red")==new.get("blue")=="unknown" and old.get("red") in ("win","loss","draw","no_contest"):
+        new={**new,"red":old["red"],"blue":old["blue"]}
+    same=(old.get("red"),old.get("blue"))==(new.get("red"),new.get("blue"))
+    if not same:
+        return new
+    result={**old,**new}
+    result.pop("current_round",None)
+    if not new.get("method") and old.get("method"):
+        result["method"]=old["method"]
+    if new.get("finish_round") is not None and new.get("finish_round")!=old.get("finish_round") and "finish_time" not in new:
+        result.pop("finish_time",None)
+    return result
+
+
+def retain_finish_details(url, headers, fights):
+    # The live checker and fightcenter have complementary feeds. Preserve already
+    # verified fields if the same completed bout is later returned without them.
+    completed=[f for f in fights if f["status"]=="finished" and f.get("fight_result")]
+    by_id={f["id"]:f for f in completed}
+    ids=list(by_id)
+    for i in range(0,len(ids),100):
+        batch=ids[i:i+100]
+        params=urlencode({"select":"id,red_profile,blue_profile,red_fighter,blue_fighter,fight_result,status","id":"in.("+",".join(map(str,batch))+")"})
+        rows=request(url+"/rest/v1/fights?"+params,headers)
+        if not isinstance(rows,list):
+            raise RuntimeError("Unexpected existing fight result response")
+        for old in rows:
+            f=by_id.get(old.get("id"))
+            if not f or old.get("status")!="finished": continue
+            def same_side(side):
+                a=(old.get(side+"_profile") or {}).get("espn_id")
+                b=(f.get(side+"_profile") or {}).get("espn_id")
+                return str(a)==str(b) if a and b else norm(old.get(side+"_fighter"))==norm(f.get(side+"_fighter"))
+            if same_side("red") and same_side("blue"):
+                f["fight_result"]=merge_finished_result(old.get("fight_result"),f["fight_result"])
 
 
 def convert(events, now, centers=None, overrides=None):
@@ -445,6 +565,7 @@ def main():
         centers=dict(executor.map(fetch_center,source))
     events,fights=convert(source,now,centers,overrides)
     if not events or not fights: raise RuntimeError("ESPN returned no events or fights; no writes")
+    retain_finish_details(url,headers,fights)
     headers.update({"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal,missing=default"})
     for table,rows in (("events",events),("fights",fights)):
         for i in range(0,len(rows),100):
