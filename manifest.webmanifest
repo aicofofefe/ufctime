@@ -1,0 +1,18 @@
+{
+  "id": "/dashboard.html",
+  "name": "UFC ALERT",
+  "short_name": "UFC ALERT",
+  "start_url": "/dashboard.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#111a30",
+  "icons": [
+    {
+      "src": "ufc-alert-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
