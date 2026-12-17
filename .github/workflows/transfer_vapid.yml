@@ -1,0 +1,68 @@
+name: Transfer VAPID Key
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Transfer key securely
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_TEMP_ACCESS_TOKEN }}
+          VAPID_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PROJECT_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import re
+          import http.client
+          from urllib.parse import urlsplit
+
+          token = os.environ["ACCESS_TOKEN"].strip()
+          key = os.environ["VAPID_KEY"].strip()
+          url = urlsplit(os.environ["PROJECT_URL"].strip())
+
+          project = "lvdedvzjxdxkjixkhpiq"
+
+          if url.scheme != "https" or url.hostname != project + ".supabase.co":
+              raise SystemExit("Project URL mismatch")
+
+          if not token or not re.fullmatch(r"[A-Za-z0-9_-]{43}", key):
+              raise SystemExit("Missing or invalid secret")
+
+          payload = json.dumps([
+              {
+                  "name": "VAPID_PRIVATE_KEY",
+                  "value": key
+              }
+          ])
+
+          conn = http.client.HTTPSConnection(
+              "api.supabase.com",
+              timeout=30
+          )
+
+          conn.request(
+              "POST",
+              f"/v1/projects/{project}/secrets",
+              body=payload,
+              headers={
+                  "Authorization": "Bearer " + token,
+                  "Content-Type": "application/json"
+              }
+          )
+
+          response = conn.getresponse()
+
+          if not 200 <= response.status < 300:
+              raise SystemExit(f"Transfer failed: HTTP {response.status}")
+
+          conn.close()
+          print("VAPID key transferred successfully.")
+          PY
