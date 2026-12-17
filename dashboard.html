@@ -8,2767 +8,363 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./ufc-alert-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root{
-    --navy:#111a30;
-    --navy2:#1e2b46;
-    --accent:#ed275d;
-    --bg:#f5f7fb;
-    --ink:#1a2235;
-    --muted:#66748a;
-    --border:#e2e7f0;
-    --soft:#fff0f5;
-}
-
+:root{--navy:#111a30;--navy2:#1e2b46;--accent:#ed275d;--bg:#f5f7fb;--ink:#1a2235;--muted:#66748a;--border:#e2e7f0;--soft:#fff0f5}
 *{box-sizing:border-box}
-
-body{
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:"Pretendard","Malgun Gothic",Arial,sans-serif;
-    font-size:14px;
-}
-
-button,select{font:inherit}
-button{cursor:pointer;border:0}
-button:disabled{cursor:not-allowed;opacity:.55}
-
-button:focus-visible,a:focus-visible,select:focus-visible{
-    outline:3px solid #f685a4;
-    outline-offset:3px;
-}
-
-.layout{
-    min-height:100vh;
-    display:grid;
-    grid-template-columns:220px minmax(0,1fr);
-}
-
-.sidebar{
-    background:var(--navy);
-    color:white;
-    padding:32px 18px;
-    position:sticky;
-    top:0;
-    align-self:start;
-    height:100vh;
-}
-
-.brand{
-    font-size:23px;
-    font-weight:900;
-    letter-spacing:-.5px;
-}
-
-.brand span{color:var(--accent)}
-
-.back{
-    color:#f4b6c9;
-    text-decoration:none;
-    display:inline-block;
-    font-size:12px;
-    margin:22px 0 34px;
-}
-
-.nav{display:grid;gap:8px}
-
-.nav button{
-    padding:14px;
-    text-align:left;
-    border-radius:9px;
-    background:none;
-    color:#c6d1e3;
-    font-weight:700;
-}
-
-.nav button.active{
-    background:#2b3650;
-    color:white;
-    border-left:4px solid var(--accent);
-}
-
-.side-note{
-    font-size:12px;
-    color:#9aa8c0;
-    line-height:1.8;
-    border-top:1px solid #354159;
-    padding-top:18px;
-    margin-top:44px;
-}
-
-.main{
-    width:100%;
-    max-width:1270px;
-    margin:0 auto;
-    padding:34px 38px 65px;
-}
-
-.top{
-    display:flex;
-    justify-content:space-between;
-    align-items:start;
-    gap:18px;
-    margin-bottom:30px;
-}
-
-.kicker{
-    color:var(--accent);
-    font-size:11px;
-    font-weight:900;
-    letter-spacing:1.8px;
-    margin:0 0 11px;
-}
-
-h1{
-    margin:0;
-    font-size:34px;
-    letter-spacing:-1.3px;
-    line-height:1.25;
-}
-
-h2,h3,p{margin:0}
-
-.subtitle{
-    color:var(--muted);
-    margin-top:9px;
-    line-height:1.6;
-}
-
-.primary,.secondary{
-    border-radius:10px;
-    padding:11px 15px;
-    font-weight:800;
-    text-align:center;
-    white-space:nowrap;
-}
-
-.primary{
-    background:var(--accent);
-    color:white;
-}
-
-.secondary{
-    background:var(--soft);
-    color:#bf204e;
-}
-
-.statusline{
-    margin-bottom:16px;
-    color:var(--muted);
-    font-size:12px;
-    min-height:19px;
-    text-align:right;
-}
-
-.statusline[data-state=error]{color:#b91c1c}
-.statusline[data-state=ok]{color:#18794e}
-
-.eventbar{
-    background:white;
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:20px;
-    margin-bottom:23px;
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(200px,290px);
-    gap:20px;
-    align-items:center;
-}
-
-.eventtitle{
-    font-size:21px;
-    letter-spacing:-.4px;
-    font-weight:900;
-    margin:6px 0 9px;
-    line-height:1.35;
-}
-
-.eventmeta{
-    color:var(--muted);
-    line-height:1.6;
-    font-size:13px;
-}
-
-.badge{
-    display:inline-flex;
-    align-items:center;
-    border-radius:5px;
-    padding:4px 7px;
-    background:#e8edf5;
-    color:#4c5a70;
-    font-size:11px;
-    font-weight:800;
-}
-
-.badge.live{
-    background:#fff0f3;
-    color:#c71b4d;
-}
-
-.badge.done{
-    background:#e7f5ed;
-    color:#217748;
-}
-
-select{
-    width:100%;
-    background:#fff;
-    border:1px solid var(--border);
-    border-radius:9px;
-    padding:11px;
-    color:var(--ink);
-}
-
-.eventpicker label{
-    display:block;
-    font-size:12px;
-    font-weight:800;
-    margin:0 0 8px;
-    color:var(--muted);
-}
-
-.filters{
-    display:flex;
-    gap:6px;
-    overflow:auto;
-    margin-bottom:22px;
-    padding-bottom:3px;
-}
-
-.filters button{
-    background:white;
-    border:1px solid var(--border);
-    padding:9px 13px;
-    border-radius:9px;
-    white-space:nowrap;
-    color:var(--muted);
-    font-weight:700;
-}
-
-.filters button.active{
-    background:var(--navy);
-    border-color:var(--navy);
-    color:#fff;
-}
-
-.group{
-    margin:0 0 26px;
-}
-
-.group-title{
-    display:flex;
-    align-items:center;
-    gap:9px;
-    font-size:17px;
-    font-weight:900;
-    margin:0 0 10px;
-}
-
-.group-title:before{
-    content:"";
-    width:4px;
-    height:17px;
-    background:var(--accent);
-    border-radius:5px;
-}
-
-.group-count{
-    font-size:12px;
-    font-weight:600;
-    color:var(--muted);
-}
-
-.fight{
-    background:#fff;
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:14px 16px;
-    margin-bottom:9px;
-}
-
-.fight.highlight{
-    border-left:4px solid var(--accent);
-    padding-left:13px;
-}
-
-.fight-top{
-    display:flex;
-    gap:10px;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:12px;
-}
-
-.fight-type{
-    font-size:11px;
-    font-weight:900;
-    color:#b91f49;
-}
-
-.fight-meta{
-    color:var(--muted);
-    font-size:12px;
-    line-height:1.5;
-}
-
-.match{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) auto;
-    align-items:center;
-    gap:10px;
-}
-
-.fighter{
-    display:flex;
-    gap:10px;
-    align-items:center;
-    min-width:0;
-}
-
-.fighter.right{
-    justify-content:flex-start;
-}
-
-.avatar{
-    width:51px;
-    height:51px;
-    flex:0 0 51px;
-    border-radius:50%;
-    background:#eef1f6;
-    color:#66748a;
-    display:grid;
-    place-items:center;
-    overflow:hidden;
-    font-size:22px;
-    font-weight:900;
-}
-
-.avatar img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    object-position:center top;
-}
-
-.fname{
-    font-size:15px;
-    font-weight:900;
-    overflow-wrap:anywhere;
-    line-height:1.4;
-}
-
-.original,.record{
-    font-size:11px;
-    color:var(--muted);
-    margin-top:3px;
-    overflow-wrap:anywhere;
-}
-
-.record{
-    color:#51637d;
-    font-weight:700;
-}
-
-.versus{
-    font-size:12px;
-    color:#8190a5;
-    font-weight:900;
-    text-align:center;
-}
-
-.fight-action{
-    display:flex;
-    gap:7px;
-    align-items:center;
-}
-
-.detail-btn,.bell{
-    border-radius:8px;
-    padding:9px 11px;
-    background:#eef1f6;
-    color:#485771;
-    font-weight:800;
-    font-size:12px;
-    white-space:nowrap;
-}
-
-.bell.on{
-    background:var(--soft);
-    color:#c71b4d;
-}
-
-.empty{
-    padding:30px 18px;
-    background:white;
-    border:1px dashed #cdd5e2;
-    border-radius:12px;
-    text-align:center;
-    color:var(--muted);
-    line-height:1.8;
-}
-
-.detail-head{
-    display:flex;
-    gap:11px;
-    align-items:center;
-    flex-wrap:wrap;
-    margin-bottom:16px;
-}
-
-.detail-head h2{font-size:22px}
-.detail-head .secondary{font-size:12px}
-
-.comparison{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:14px;
-    margin:17px 0;
-}
-
-.profile{
-    border:1px solid var(--border);
-    background:white;
-    border-radius:13px;
-    padding:18px;
-    min-width:0;
-}
-
-.profile-top{
-    display:flex;
-    gap:12px;
-    align-items:center;
-    margin-bottom:18px;
-    min-width:0;
-}
-
-.profile-top .avatar{
-    width:76px;
-    height:76px;
-    flex-basis:76px;
-}
-
-.profile .fname{font-size:19px}
-.profile .record{font-size:13px;color:#c71b4d}
-
-.stats{
-    margin:0;
-    display:grid;
-    gap:0;
-}
-
-.stats div{
-    display:grid;
-    grid-template-columns:72px 1fr;
-    gap:10px;
-    padding:11px 0;
-    border-top:1px solid var(--border);
-    font-size:13px;
-}
-
-.stats dt{color:var(--muted)}
-
-.stats dd{
-    margin:0;
-    font-weight:700;
-    overflow-wrap:anywhere;
-}
-
-.footnote{
-    font-size:12px;
-    line-height:1.8;
-    color:var(--muted);
-    margin:16px 0;
-}
-
-.countnote{
-    font-size:12px;
-    color:var(--muted);
-    margin:0 0 11px;
-}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Malgun Gothic",Arial,sans-serif;font-size:14px}
+button,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #f685a4;outline-offset:3px}button{border:0}
+.layout{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr)}
+.sidebar{background:var(--navy);color:white;padding:32px 18px;position:sticky;top:0;align-self:start;height:100vh}
+.brand{font-size:23px;font-weight:900;letter-spacing:-.5px}.brand span{color:var(--accent)}
+.back{color:#f4b6c9;text-decoration:none;display:inline-block;font-size:12px;margin:22px 0 34px}
+.nav{display:grid;gap:8px}.nav button{padding:14px;text-align:left;border-radius:9px;background:none;color:#c6d1e3;font-weight:700}.nav button.active{background:#2b3650;color:white;border-left:4px solid var(--accent)}
+.side-note{font-size:12px;color:#9aa8c0;line-height:1.8;border-top:1px solid #354159;padding-top:18px;margin-top:44px}
+.main{width:100%;max-width:1270px;margin:0 auto;padding:34px 38px 65px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:18px;margin-bottom:30px}.kicker{color:var(--accent);font-size:11px;font-weight:900;letter-spacing:1.8px;margin:0 0 11px}
+h1{margin:0;font-size:34px;letter-spacing:-1.3px;line-height:1.25}h2,h3,p{margin:0} .subtitle{color:var(--muted);margin-top:9px;line-height:1.6}
+.primary,.secondary{border-radius:10px;padding:11px 15px;font-weight:800;text-align:center;white-space:nowrap}.primary{background:var(--accent);color:white}.secondary{background:var(--soft);color:#bf204e}
+.statusline{margin-bottom:16px;color:var(--muted);font-size:12px;min-height:19px;text-align:right}.statusline[data-state=error]{color:#b91c1c}.statusline[data-state=ok]{color:#18794e}
+.eventbar{background:white;border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:23px;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,290px);gap:20px;align-items:center}
+.eventtitle{font-size:21px;letter-spacing:-.4px;font-weight:900;margin:6px 0 9px;line-height:1.35}.eventmeta{color:var(--muted);line-height:1.6;font-size:13px}
+.badge{display:inline-flex;align-items:center;border-radius:5px;padding:4px 7px;background:#e8edf5;color:#4c5a70;font-size:11px;font-weight:800}.badge.live{background:#fff0f3;color:#c71b4d}.badge.done{background:#e7f5ed;color:#217748}
+select{width:100%;background:#fff;border:1px solid var(--border);border-radius:9px;padding:11px;color:var(--ink)}
+.eventpicker label{display:block;font-size:12px;font-weight:800;margin:0 0 8px;color:var(--muted)}
+.filters{display:flex;gap:6px;overflow:auto;margin-bottom:22px;padding-bottom:3px}.filters button{background:white;border:1px solid var(--border);padding:9px 13px;border-radius:9px;white-space:nowrap;color:var(--muted);font-weight:700}.filters button.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.group{margin:0 0 26px}.group-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:900;margin:0 0 10px}.group-title:before{content:"";width:4px;height:17px;background:var(--accent);border-radius:5px}.group-count{font-size:12px;font-weight:600;color:var(--muted)}
+.fight{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:9px}.fight.highlight{border-left:4px solid var(--accent);padding-left:13px}.fight-top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.fight-type{font-size:11px;font-weight:900;color:#b91f49}.fight-meta{color:var(--muted);font-size:12px;line-height:1.5}
+.match{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) auto;align-items:center;gap:10px}.fighter{display:flex;gap:10px;align-items:center;min-width:0}.fighter.right{justify-content:flex-start}.avatar{width:51px;height:51px;flex:0 0 51px;border-radius:50%;background:#eef1f6;color:#66748a;display:grid;place-items:center;overflow:hidden;font-size:22px;font-weight:900}.avatar img{width:100%;height:100%;object-fit:cover;object-position:center top}.fname{font-size:15px;font-weight:900;overflow-wrap:anywhere;line-height:1.4}.original,.record{font-size:11px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.record{color:#51637d;font-weight:700}.versus{font-size:12px;color:#8190a5;font-weight:900;text-align:center}
+.fight-action{display:flex;gap:7px;align-items:center}.detail-btn,.bell{border-radius:8px;padding:9px 11px;background:#eef1f6;color:#485771;font-weight:800;font-size:12px;white-space:nowrap}.bell.on{background:var(--soft);color:#c71b4d}.empty{padding:30px 18px;background:white;border:1px dashed #cdd5e2;border-radius:12px;text-align:center;color:var(--muted);line-height:1.8}
+.detail-head{display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.detail-head h2{font-size:22px}.detail-head .secondary{font-size:12px}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:17px 0}.profile{border:1px solid var(--border);background:white;border-radius:13px;padding:18px;min-width:0}.profile-top{display:flex;gap:12px;align-items:center;margin-bottom:18px;min-width:0}.profile-top .avatar{width:76px;height:76px;flex-basis:76px}.profile .fname{font-size:19px}.profile .record{font-size:13px;color:#c71b4d}.stats{margin:0;display:grid;gap:0}.stats div{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--border);font-size:13px}.stats dt{color:var(--muted)}.stats dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.footnote{font-size:12px;line-height:1.8;color:var(--muted);margin:16px 0}.countnote{font-size:12px;color:var(--muted);margin:0 0 11px}
+@media(min-width:1250px){.fight{padding:17px 20px}.match{gap:18px}.avatar{width:60px;height:60px;flex-basis:60px}}
+@media(max-width:850px){.layout{grid-template-columns:172px minmax(0,1fr)}.sidebar{padding:24px 13px}.main{padding:25px 18px 40px}.match{grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr)}.fight-action{grid-column:1/-1;justify-content:flex-end}.eventbar{grid-template-columns:1fr;gap:12px}.top{flex-wrap:wrap}.statusline{text-align:left}}
+@media(max-width:580px){.layout{display:block}.sidebar{height:auto;position:static;padding:15px 18px 10px}.back{margin:8px 0 14px}.side-note{display:none}.nav{grid-template-columns:1fr 1fr;gap:6px}.nav button{text-align:center;padding:11px}.main{padding:20px 14px 35px}h1{font-size:28px}.comparison{gap:8px}.profile{padding:11px}.profile-top{display:block;margin-bottom:10px}.profile-top .avatar{width:60px;height:60px;margin:0 0 8px}.profile .fname{font-size:15px}.stats div{grid-template-columns:1fr;gap:4px}.avatar{width:36px;height:36px;flex-basis:36px}.fname{font-size:13px}.fight{padding:12px}.fighter{gap:6px}.match{gap:5px}.fight-meta{font-size:11px}}
 
 [hidden]{display:none!important}
-
-.login-gate{
-    min-height:100vh;
-    display:grid;
-    place-items:center;
-    padding:25px;
-    background:var(--bg);
-}
-
-.login-card{
-    width:min(100%,420px);
-    background:white;
-    padding:32px;
-    border:1px solid var(--border);
-    border-radius:18px;
-}
-
-.login-card .brand{
-    color:var(--navy);
-    margin-bottom:25px;
-}
-
-.login-card h1{
-    font-size:25px;
-    line-height:1.45;
-    margin-bottom:12px;
-}
-
-.login-card p{
-    color:var(--muted);
-    line-height:1.7;
-    font-size:13px;
-    margin:10px 0;
-}
-
-.auth-status{
-    color:#b91c1c!important;
-    min-height:18px;
-}
-
-.account{
-    margin-top:25px;
-    border-top:1px solid #354159;
-    padding-top:16px;
-}
-
-.account p{
-    color:#ced7e8;
-    overflow-wrap:anywhere;
-    font-size:12px;
-    line-height:1.6;
-}
-
-.account button{
-    background:#2b3650;
-    color:#fff;
-    border-radius:8px;
-    padding:9px 12px;
-    margin-top:8px;
-    font-size:12px;
-}
-
-.result-chip{
-    font-size:11px;
-    font-weight:900;
-    border-radius:5px;
-    padding:3px 6px;
-    display:inline-block;
-    margin-left:5px;
-}
-
-.result-chip.win{
-    background:#e7f5ed;
-    color:#176940;
-}
-
-.result-chip.loss{
-    background:#fce9ed;
-    color:#b82347;
-}
-
-.result-chip.draw,
-.result-chip.no_contest,
-.result-chip.unknown{
-    background:#edf1f7;
-    color:#51637d;
-}
-
-.favorite.on{
-    color:#875600;
-    background:#fff1d4;
-}
-
-.alarm.on{
-    color:#c71b4d;
-    background:var(--soft);
-}
-
-.connection-note{
-    color:var(--muted);
-    font-size:12px;
-    line-height:1.65;
-    margin:0 0 16px;
-}
-
-@media(min-width:1250px){
-    .fight{padding:17px 20px}
-    .match{gap:18px}
-    .avatar{
-        width:60px;
-        height:60px;
-        flex-basis:60px;
-    }
-}
-
-@media(max-width:850px){
-    .layout{
-        grid-template-columns:172px minmax(0,1fr);
-    }
-
-    .sidebar{padding:24px 13px}
-    .main{padding:25px 18px 40px}
-
-    .match{
-        grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);
-    }
-
-    .fight-action{
-        grid-column:1/-1;
-        justify-content:flex-end;
-    }
-
-    .eventbar{
-        grid-template-columns:1fr;
-        gap:12px;
-    }
-
-    .top{flex-wrap:wrap}
-    .statusline{text-align:left}
-}
-
-@media(max-width:580px){
-    .layout{display:block}
-
-    .sidebar{
-        height:auto;
-        position:static;
-        padding:15px 18px 10px;
-    }
-
-    .back{margin:8px 0 14px}
-    .side-note{display:none}
-
-    .nav{
-        grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:6px;
-    }
-
-    .nav button{
-        text-align:center;
-        padding:11px;
-    }
-
-    .account{
-        display:flex;
-        align-items:center;
-        justify-content:flex-start;
-        flex-wrap:wrap;
-        gap:6px;
-        margin:9px 0 0;
-        padding-top:8px;
-    }
-
-    .account button{margin:0}
-    .main{padding:20px 14px 35px}
-    h1{font-size:28px}
-    .comparison{gap:8px}
-    .profile{padding:11px}
-
-    .profile-top{
-        display:block;
-        margin-bottom:10px;
-    }
-
-    .profile-top .avatar{
-        width:60px;
-        height:60px;
-        margin:0 0 8px;
-    }
-
-    .profile .fname{font-size:15px}
-
-    .stats div{
-        grid-template-columns:1fr;
-        gap:4px;
-    }
-
-    .avatar{
-        width:36px;
-        height:36px;
-        flex-basis:36px;
-    }
-
-    .fname{font-size:13px}
-    .fight{padding:12px}
-    .fighter{gap:6px}
-    .match{gap:5px}
-    .fight-meta{font-size:11px}
-    .fight-action{flex-wrap:wrap}
-}
+.login-gate{min-height:100vh;display:grid;place-items:center;padding:25px;background:var(--bg)}
+.login-card{width:min(100%,420px);background:white;padding:32px;border:1px solid var(--border);border-radius:18px}
+.login-card .brand{color:var(--navy);margin-bottom:25px}
+.login-card h1{font-size:25px;line-height:1.45;margin-bottom:12px}
+.login-card p{color:var(--muted);line-height:1.7;font-size:13px;margin:10px 0}
+.kakao-login{background:#fee500;color:#191919;font-weight:800;display:block;width:100%;padding:14px;border-radius:10px;margin-top:25px}
+.auth-status{color:#b91c1c!important;min-height:18px}
+.account{margin-top:25px;border-top:1px solid #354159;padding-top:16px}
+.account p{color:#ced7e8;overflow-wrap:anywhere;font-size:12px;line-height:1.6}
+.account button{background:#2b3650;color:#fff;border-radius:8px;padding:9px 12px;margin-top:8px;font-size:12px}
+.result-chip{font-size:11px;font-weight:900;border-radius:5px;padding:3px 6px;display:inline-block;margin-left:5px}
+.result-chip.win{background:#e7f5ed;color:#176940}
+.result-chip.loss{background:#fce9ed;color:#b82347}
+.result-chip.draw,.result-chip.no_contest,.result-chip.unknown{background:#edf1f7;color:#51637d}
+.favorite.on{color:#875600;background:#fff1d4}
+.alarm.on{color:#c71b4d;background:var(--soft)}
+.connection-note{color:var(--muted);font-size:12px;line-height:1.65;margin:0 0 16px}
+@media(max-width:580px){.nav{grid-template-columns:repeat(3,minmax(0,1fr))}.account{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:9px 0 0;padding-top:8px}.account button{margin:0}.fight-action{flex-wrap:wrap}}
 </style>
 </head>
-
 <body>
-
 <section id="login-gate" class="login-gate">
-    <div class="login-card">
-        <div class="brand">UFC <span>ALERT</span></div>
-
-        <h1>원하는 경기의 시작을 놓치지 마세요.</h1>
-
-        <p>
-            회원가입 없이 이 기기에 관심 경기와
-            알림 설정을 저장합니다.
-        </p>
-
-        <button
-            class="primary"
-            data-action="login"
-            id="login-button"
-        >
-            다시 연결
-        </button>
-
-        <p
-            class="auth-status"
-            id="auth-status"
-            role="status"
-        ></p>
-
-        <p>
-            브라우저 데이터를 지우면 이 기기의 저장된
-            설정에 다시 접근하지 못할 수 있습니다.
-        </p>
-    </div>
+  <div class="login-card">
+    <div class="brand">UFC <span>ALERT</span></div>
+    <h1>원하는 경기의 시작을 놓치지 마세요.</h1>
+    <p>회원가입 없이 이 기기에 관심 경기와 알림 설정을 저장합니다.</p>
+    <button class="primary" data-action="login" id="login-button">다시 연결</button>
+    <p class="auth-status" id="auth-status" role="status"></p>
+    <p>브라우저 데이터를 지우면 이 기기의 저장된 설정에 다시 접근하지 못할 수 있습니다.</p>
+  </div>
 </section>
-
 <div class="layout" id="app-layout" hidden>
-
-    <aside class="sidebar">
-
-        <div class="brand">UFC <span>ALERT</span></div>
-
-        <a class="back" href="./index.html">
-            ← 소개 페이지
-        </a>
-
-        <nav class="nav" aria-label="메뉴">
-
-            <button
-                id="nav-list"
-                class="active"
-                data-action="nav"
-                data-target="list"
-            >
-                경기 일정
-            </button>
-
-            <button
-                id="nav-alerts"
-                data-action="nav"
-                data-target="alerts"
-            >
-                내 관심 경기
-            </button>
-
-            <button
-                id="nav-alarms"
-                data-action="nav"
-                data-target="alarms"
-            >
-                내 알림
-            </button>
-
-        </nav>
-
-        <div class="account">
-
-            <p id="account-name">
-                이 기기의 알림 설정
-            </p>
-
-            <button data-action="push-connect">
-                기기 알림 연결
-            </button>
-
-            <button data-action="push-disconnect">
-                연결 해제
-            </button>
-
-            <button data-action="push-test">
-                테스트 알림
-            </button>
-
-        </div>
-
-        <p class="side-note">
-            실제 UFC 대회 일정과 대진표를 확인하고
-            관심 경기를 저장하세요.
-        </p>
-
-    </aside>
-
-    <main class="main">
-
-        <header class="top">
-
-            <div>
-                <p class="kicker">UFC ALERT</p>
-                <h1>UFC 경기 일정</h1>
-
-                <p class="subtitle">
-                    실제 대진표와 선수 정보 · 한국 시간 기준
-                </p>
-            </div>
-
-            <button
-                class="primary"
-                id="refresh"
-                data-action="refresh"
-            >
-                최신 UFC 일정 확인
-            </button>
-
-        </header>
-
-        <p
-            class="statusline"
-            id="status"
-            role="status"
-            aria-live="polite"
-        >
-            Supabase 데이터 확인 중…
-        </p>
-
-        <p
-            class="connection-note"
-            id="push-status"
-            role="status"
-        >
-            기기 알림 상태 확인 중…
-        </p>
-
-        <div id="content"></div>
-
-    </main>
-
+<aside class="sidebar">
+  <div class="brand">UFC <span>ALERT</span></div>
+  <a class="back" href="./index.html">← 소개 페이지</a>
+  <nav class="nav" aria-label="메뉴">
+    <button id="nav-list" class="active" data-action="nav" data-target="list">경기 일정</button>
+    <button id="nav-alerts" data-action="nav" data-target="alerts">내 관심 경기</button>
+    <button id="nav-alarms" data-action="nav" data-target="alarms">내 알림</button>
+  </nav>
+  <div class="account"><p id="account-name">이 기기의 알림 설정</p><button data-action="push-connect">기기 알림 연결</button><button data-action="push-disconnect">연결 해제</button><button data-action="push-test">테스트 알림</button></div>
+  <p class="side-note">실제 UFC 대회 일정과 대진표를 확인하고 관심 경기를 저장하세요.</p>
+</aside>
+<main class="main">
+  <header class="top">
+    <div><p class="kicker">UFC ALERT</p><h1>UFC 경기 일정</h1><p class="subtitle">실제 대진표와 선수 정보 · 한국 시간 기준</p></div>
+    <button class="primary" id="refresh" data-action="refresh">최신 UFC 일정 확인</button>
+  </header>
+  <p class="statusline" id="status" role="status" aria-live="polite">Supabase 데이터 확인 중…</p>
+  <p class="connection-note" id="push-status" role="status">기기 알림 상태 확인 중…</p>
+  <div id="content"></div>
+</main>
 </div>
-
 <script>
 "use strict";
-
-const SUPABASE_URL =
-    "https://lvdedvzjxdxkjixkhpiq.supabase.co";
-
-const SUPABASE_KEY =
-    "sb_publishable_ng_EGBtCl-dB-zCydPOpnQ_Kiz6x47-";
-
-const GROUPS = [
-    ["main_event", "메인 이벤트"],
-    ["co_main", "코메인 이벤트"],
-    ["main_card", "메인 카드"],
-    ["prelims", "예선 카드"],
-    ["early_prelims", "초기 예선"],
-    ["unknown", "미분류 경기"]
-];
-
-const GROUP_LABEL = Object.fromEntries(GROUPS);
-
-const ALIASES = {
-    main:"main_card",
-    prelim:"prelims",
-    early_prelim:"early_prelims",
-    co_main_event:"co_main",
-    comain:"co_main",
-    main_event:"main_event",
-    main_card:"main_card",
-    prelims:"prelims",
-    early_prelims:"early_prelims",
-    co_main:"co_main",
-    unknown:"unknown"
-};
-
-const COUNTRIES = {
-    "United States":"미국",
-    "USA":"미국",
-    "U.S.":"미국",
-    "Brazil":"브라질",
-    "Mexico":"멕시코",
-    "Russia":"러시아",
-    "Russian Federation":"러시아",
-    "South Korea":"대한민국",
-    "Korea Republic":"대한민국",
-    "Republic of Korea":"대한민국",
-    "China":"중국",
-    "Japan":"일본",
-    "Australia":"호주",
-    "New Zealand":"뉴질랜드",
-    "England":"잉글랜드",
-    "United Kingdom":"영국",
-    "Scotland":"스코틀랜드",
-    "Wales":"웨일스",
-    "Ireland":"아일랜드",
-    "France":"프랑스",
-    "Germany":"독일",
-    "Canada":"캐나다",
-    "Spain":"스페인",
-    "Italy":"이탈리아",
-    "Poland":"폴란드",
-    "Czech Republic":"체코",
-    "Czechia":"체코",
-    "Georgia":"조지아",
-    "Armenia":"아르메니아",
-    "Kazakhstan":"카자흐스탄",
-    "Uzbekistan":"우즈베키스탄",
-    "Kyrgyzstan":"키르기스스탄",
-    "Ukraine":"우크라이나",
-    "Argentina":"아르헨티나",
-    "Colombia":"콜롬비아",
-    "Chile":"칠레",
-    "Peru":"페루",
-    "Nigeria":"나이지리아",
-    "South Africa":"남아프리카공화국",
-    "Sweden":"스웨덴",
-    "Norway":"노르웨이",
-    "Denmark":"덴마크",
-    "Netherlands":"네덜란드",
-    "Belgium":"벨기에",
-    "Finland":"핀란드",
-    "Austria":"오스트리아",
-    "Portugal":"포르투갈",
-    "Romania":"루마니아",
-    "Bulgaria":"불가리아",
-    "Moldova":"몰도바",
-    "Azerbaijan":"아제르바이잔",
-    "Israel":"이스라엘",
-    "Turkey":"튀르키예",
-    "Türkiye":"튀르키예",
-    "Bahrain":"바레인",
-    "United Arab Emirates":"아랍에미리트",
-    "Morocco":"모로코",
-    "Cameroon":"카메룬",
-    "Democratic Republic of the Congo":"콩고민주공화국",
-    "Zimbabwe":"짐바브웨",
-    "Ecuador":"에콰도르",
-    "El Salvador":"엘살바도르",
-    "Venezuela":"베네수엘라",
-    "Philippines":"필리핀",
-    "Thailand":"태국",
-    "Indonesia":"인도네시아",
-    "India":"인도",
-    "Pakistan":"파키스탄",
-    "Afghanistan":"아프가니스탄",
-    "Vietnam":"베트남",
-    "Myanmar":"미얀마",
-    "Mongolia":"몽골"
-};
-
-const DIVISIONS = {
-    "strawweight":"스트로급",
-    "flyweight":"플라이급",
-    "bantamweight":"밴텀급",
-    "featherweight":"페더급",
-    "lightweight":"라이트급",
-    "welterweight":"웰터급",
-    "middleweight":"미들급",
-    "light heavyweight":"라이트헤비급",
-    "heavyweight":"헤비급",
-    "super heavyweight":"슈퍼헤비급",
-    "catch weight":"계약 체중",
-    "catchweight":"계약 체중",
-    "womens strawweight":"여성 스트로급",
-    "womens flyweight":"여성 플라이급",
-    "womens bantamweight":"여성 밴텀급",
-    "womens featherweight":"여성 페더급",
-    "w strawweight":"여성 스트로급",
-    "w flyweight":"여성 플라이급",
-    "w bantamweight":"여성 밴텀급",
-    "w featherweight":"여성 페더급"
-};
-
-const VENUES = {
-    "UFC Apex":"UFC 에이펙스",
-    "UFC APEX":"UFC 에이펙스",
-    "T-Mobile Arena":"T-모바일 아레나",
-    "Madison Square Garden":"매디슨 스퀘어 가든",
-    "Etihad Arena":"에티하드 아레나",
-    "O2 Arena":"O2 아레나",
-    "The O2":"O2 아레나",
-    "Las Vegas":"라스베이거스",
-    "Abu Dhabi":"아부다비",
-    "London":"런던",
-    "New York":"뉴욕",
-    "Sydney":"시드니",
-    "Toronto":"토론토",
-    "Paris":"파리"
-};
-
-const state = {
-    events:[],
-    eventId:null,
-    view:"list",
-    filter:"all",
-    fightId:null,
-    loaded:false,
-    loading:false,
-    error:"",
-    prefs:{},
-    user:null,
-    busy:new Set(),
-    prefsReady:false
-};
-
-const sb = window.supabase?.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-        auth:{
-            flowType:"pkce",
-            persistSession:true,
-            autoRefreshToken:true,
-            detectSessionInUrl:true
-        }
-    }
-);
-
-let booting = false;
-let pushBusy = false;
-let swPromise = null;
-
-function authMessage(value){
-    document.getElementById("auth-status").textContent =
-        value || "";
-}
-
-function uiMessage(value,error=false){
-    const el = document.getElementById("status");
-    el.dataset.state = error ? "error" : "";
-    el.textContent = value;
-}
-
-function pushMessage(value){
-    document.getElementById("push-status").textContent =
-        value;
-}
-
-function showGate(show){
-    document.getElementById("login-gate").hidden = !show;
-    document.getElementById("app-layout").hidden = show;
-}
-
-function supported(){
-    return window.isSecureContext &&
-        "serviceWorker" in navigator &&
-        "PushManager" in window &&
-        "Notification" in window;
-}
-
-function pushHint(){
-    return "이 브라우저에서 웹 푸시를 사용할 수 없습니다. 아이폰·아이패드는 홈 화면에 웹사이트를 추가한 뒤 실행하세요.";
-}
-
+const SUPABASE_URL="https://lvdedvzjxdxkjixkhpiq.supabase.co";
+const SUPABASE_KEY="sb_publishable_ng_EGBtCl-dB-zCydPOpnQ_Kiz6x47-";
+const GROUPS=[["main_event","메인 이벤트"],["co_main","코메인 이벤트"],["main_card","메인 카드"],["prelims","예선 카드"],["early_prelims","초기 예선"],["unknown","미분류 경기"]];
+const GROUP_LABEL=Object.fromEntries(GROUPS);
+const ALIASES={main:"main_card",prelim:"prelims",early_prelim:"early_prelims",co_main_event:"co_main",comain:"co_main",main_event:"main_event",main_card:"main_card",prelims:"prelims",early_prelims:"early_prelims",co_main:"co_main",unknown:"unknown"};
+const COUNTRIES={"United States":"미국","USA":"미국","U.S.":"미국","Brazil":"브라질","Mexico":"멕시코","Russia":"러시아","Russian Federation":"러시아","South Korea":"대한민국","Korea Republic":"대한민국","Republic of Korea":"대한민국","China":"중국","Japan":"일본","Australia":"호주","New Zealand":"뉴질랜드","England":"잉글랜드","United Kingdom":"영국","Scotland":"스코틀랜드","Wales":"웨일스","Ireland":"아일랜드","France":"프랑스","Germany":"독일","Canada":"캐나다","Spain":"스페인","Italy":"이탈리아","Poland":"폴란드","Czech Republic":"체코","Czechia":"체코","Georgia":"조지아","Armenia":"아르메니아","Kazakhstan":"카자흐스탄","Uzbekistan":"우즈베키스탄","Kyrgyzstan":"키르기스스탄","Ukraine":"우크라이나","Argentina":"아르헨티나","Colombia":"콜롬비아","Chile":"칠레","Peru":"페루","Nigeria":"나이지리아","South Africa":"남아프리카공화국","Sweden":"스웨덴","Norway":"노르웨이","Denmark":"덴마크","Netherlands":"네덜란드","Belgium":"벨기에","Finland":"핀란드","Austria":"오스트리아","Portugal":"포르투갈","Romania":"루마니아","Bulgaria":"불가리아","Moldova":"몰도바","Azerbaijan":"아제르바이잔","Israel":"이스라엘","Turkey":"튀르키예","Türkiye":"튀르키예","Bahrain":"바레인","United Arab Emirates":"아랍에미리트","Morocco":"모로코","Cameroon":"카메룬","Democratic Republic of the Congo":"콩고민주공화국","Zimbabwe":"짐바브웨","Ecuador":"에콰도르","El Salvador":"엘살바도르","Venezuela":"베네수엘라","Philippines":"필리핀","Thailand":"태국","Indonesia":"인도네시아","India":"인도","Pakistan":"파키스탄","Afghanistan":"아프가니스탄","Vietnam":"베트남","Myanmar":"미얀마","Mongolia":"몽골"};
+const DIVISIONS={"strawweight":"스트로급","flyweight":"플라이급","bantamweight":"밴텀급","featherweight":"페더급","lightweight":"라이트급","welterweight":"웰터급","middleweight":"미들급","light heavyweight":"라이트헤비급","heavyweight":"헤비급","super heavyweight":"슈퍼헤비급","catch weight":"계약 체중","catchweight":"계약 체중","womens strawweight":"여성 스트로급","womens flyweight":"여성 플라이급","womens bantamweight":"여성 밴텀급","womens featherweight":"여성 페더급","w strawweight":"여성 스트로급","w flyweight":"여성 플라이급","w bantamweight":"여성 밴텀급","w featherweight":"여성 페더급"};
+const VENUES={"UFC Apex":"UFC 에이펙스","UFC APEX":"UFC 에이펙스","T-Mobile Arena":"T-모바일 아레나","Madison Square Garden":"매디슨 스퀘어 가든","Etihad Arena":"에티하드 아레나","O2 Arena":"O2 아레나","The O2":"O2 아레나","Las Vegas":"라스베이거스","Abu Dhabi":"아부다비","London":"런던","New York":"뉴욕","Sydney":"시드니","Toronto":"토론토","Paris":"파리"};
+const state={events:[],eventId:null,view:"list",filter:"all",fightId:null,loaded:false,loading:false,error:"",prefs:{},user:null,busy:new Set(),prefsReady:false};
+const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let booting=false,pushBusy=false,swPromise=null;
+function authMessage(value){document.getElementById("auth-status").textContent=value||""}
+function uiMessage(value,error=false){const el=document.getElementById("status");el.dataset.state=error?"error":"";el.textContent=value}
+function pushMessage(value){document.getElementById("push-status").textContent=value}
+function showGate(show){document.getElementById("login-gate").hidden=!show;document.getElementById("app-layout").hidden=show}
+function supported(){return window.isSecureContext&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+function pushHint(){return "이 브라우저에서 웹 푸시를 사용할 수 없습니다. 아이폰·아이패드는 홈 화면에 웹사이트를 추가한 뒤 실행하세요."}
 function sw(){
-
-    if(!supported()){
-        return Promise.reject(Error(pushHint()));
-    }
-
-    if(!swPromise){
-
-        swPromise = (async()=>{
-
-            await navigator.serviceWorker.register(
-                "./sw.js"
-            );
-
-            return await Promise.race([
-                navigator.serviceWorker.ready,
-
-                new Promise((_,reject)=>
-                    setTimeout(
-                        ()=>reject(Error(
-                            "알림 연결 시간 초과. 다시 시도해주세요."
-                        )),
-                        15000
-                    )
-                )
-            ]);
-
-        })().catch(e=>{
-            swPromise = null;
-            throw e;
-        });
-
-    }
-
-    return swPromise;
+  if(!supported())return Promise.reject(Error(pushHint()));
+  if(!swPromise)swPromise=(async()=>{
+    await navigator.serviceWorker.register("./sw.js");
+    return await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error("알림 연결 시간 초과. 다시 시도해주세요.")),15000))]);
+  })().catch(e=>{swPromise=null;throw e});
+  return swPromise;
 }
-
-function b64key(s){
-
-    const t = s.replace(/-/g,"+").replace(/_/g,"/");
-
-    return Uint8Array.from(
-        atob(t+"=".repeat((4-t.length%4)%4)),
-        c=>c.charCodeAt(0)
-    );
-}
-
+function b64key(s){const t=s.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(t+"=".repeat((4-t.length%4)%4)),c=>c.charCodeAt(0))}
 async function currentKey(){
-
-    const {data,error} = await sb
-        .from("push_config")
-        .select("public_key")
-        .eq("id",1)
-        .maybeSingle();
-
-    if(error || !data?.public_key){
-        throw Error(
-            "서버의 알림 키 설정이 아직 완료되지 않았습니다."
-        );
-    }
-
-    return b64key(data.public_key);
+  const {data,error}=await sb.from("push_config").select("public_key").eq("id",1).maybeSingle();
+  if(error||!data?.public_key)throw Error("서버의 알림 키 설정이 아직 완료되지 않았습니다.");
+  return b64key(data.public_key);
 }
-
 async function registerSub(sub){
-
-    const j = sub.toJSON();
-
-    const {error} = await sb
-        .from("push_subscriptions")
-        .upsert(
-            {
-                user_id:state.user.id,
-                endpoint:j.endpoint,
-                p256dh:j.keys.p256dh,
-                auth:j.keys.auth
-            },
-            {onConflict:"endpoint"}
-        );
-
-    if(error) throw error;
+  const j=sub.toJSON();
+  const {error}=await sb.from("push_subscriptions").upsert({
+    user_id:state.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth
+  },{onConflict:"endpoint"});
+  if(error)throw error;
 }
-
 async function connectPush(){
-
-    if(pushBusy){
-        throw Error(
-            "알림 연결 중입니다. 잠시 기다려주세요."
-        );
+  if(pushBusy)throw Error("알림 연결 중입니다. 잠시 기다려주세요.");
+  if(!state.user||!supported())throw Error(pushHint());
+  pushBusy=true;
+  try{
+    // Call immediately in the user's button click handler, before any network awaits.
+    const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+    if(permission!=="granted")throw Error("브라우저 알림을 허용해야 합니다. 기기 설정에서 허용 후 다시 눌러주세요.");
+    const reg=await sw(), key=await currentKey();
+    let sub=await reg.pushManager.getSubscription();
+    if(sub){
+      const k=sub.options.applicationServerKey;
+      if(!k||!new Uint8Array(k).every((v,i)=>v===key[i])||k.byteLength!==key.length){
+        await sub.unsubscribe();sub=null;
+      }
     }
-
-    if(!state.user || !supported()){
-        throw Error(pushHint());
+    const make=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    if(!sub)sub=await make();
+    try{await registerSub(sub)}
+    catch(e){
+      // A stale browser subscription may belong to a previous anonymous session.
+      if(!["23505","42501"].includes(String(e.code)))throw e;
+      await sub.unsubscribe();sub=await make();await registerSub(sub);
     }
-
-    pushBusy = true;
-
-    try{
-
-        const permission =
-            Notification.permission === "granted"
-                ? "granted"
-                : await Notification.requestPermission();
-
-        if(permission !== "granted"){
-            throw Error(
-                "브라우저 알림을 허용해야 합니다. 기기 설정에서 허용 후 다시 눌러주세요."
-            );
-        }
-
-        const reg = await sw();
-        const key = await currentKey();
-
-        let sub = await reg.pushManager.getSubscription();
-
-        if(sub){
-
-            const k = sub.options.applicationServerKey;
-
-            if(
-                !k ||
-                !new Uint8Array(k).every(
-                    (v,i)=>v===key[i]
-                ) ||
-                k.byteLength!==key.length
-            ){
-                await sub.unsubscribe();
-                sub = null;
-            }
-        }
-
-        const make = ()=>reg.pushManager.subscribe({
-            userVisibleOnly:true,
-            applicationServerKey:key
-        });
-
-        if(!sub){
-            sub = await make();
-        }
-
-        try{
-            await registerSub(sub);
-        }
-        catch(e){
-
-            if(!["23505","42501"].includes(
-                String(e.code)
-            )){
-                throw e;
-            }
-
-            await sub.unsubscribe();
-            sub = await make();
-
-            await registerSub(sub);
-        }
-
-        pushMessage(
-            "이 기기 알림 연결됨 · 알림을 켠 경기만 발송"
-        );
-
-        return true;
-
-    }finally{
-        pushBusy = false;
-    }
+    pushMessage("이 기기 알림 연결됨 · 알림을 켠 경기만 발송");
+    return true;
+  }finally{pushBusy=false}
 }
-
 async function requestTest() {
   if (pushBusy) return;
-
-  if (!state.user || !supported()) {
-    throw Error(pushHint());
-  }
-
+  if (!state.user || !supported()) throw Error(pushHint());
   pushBusy = true;
-
   try {
     const reg = await sw();
     const sub = await reg.pushManager.getSubscription();
-
-    if (!sub) {
-      throw Error("기기 알림부터 연결해주세요.");
-    }
-
+    if (!sub) throw Error("기기 알림부터 연결해주세요.");
     pushMessage("테스트 알림 발송 중...");
-
     const { data, error } = await sb
       .from("push_subscriptions")
-      .update({
-        test_requested_at: new Date().toISOString()
-      })
+      .update({ test_requested_at: new Date().toISOString() })
       .eq("user_id", state.user.id)
       .eq("endpoint", sub.endpoint)
       .select("id")
       .maybeSingle();
-
-    if (error || !data) {
-      throw Error("알림 요청 저장 실패. 기기를 다시 연결해주세요.");
-    }
-
+    if (error || !data) throw Error("알림 요청 저장 실패. 기기를 다시 연결해주세요.");
     const result = await sb.functions.invoke("ufc-push", {
-      body: {
-        subscription_id: data.id
-      }
+      body: { subscription_id: data.id }
     });
-
     if (result.error) {
-      throw Error(
-        "알림 서버 오류: HTTP " +
-        (result.error.context?.status || "확인 필요")
-      );
+      throw Error("알림 서버 오류: HTTP " +
+        (result.error.context?.status || "확인 필요"));
     }
-
     if (result.data?.sent > 0) {
-      pushMessage("테스트 알림 발송 완료!");
+      pushMessage("테스트 알림 발송 요청 접수 완료!");
     } else if (result.data?.failed > 0) {
       pushMessage("알림 발송 실패. 기기 연결을 확인해주세요.");
-    } else {
+    } else if (result.data?.skipped > 0) {
       pushMessage("이미 처리되었거나 1분 중복 제한 중입니다.");
+    } else {
+      pushMessage("보낼 알림 요청이 없습니다. 기기 연결을 확인해주세요.");
     }
-
   } finally {
     pushBusy = false;
   }
 }
-
-    if(!state.user || !supported()){
-        throw Error(pushHint());
-    }
-
-    const reg = await sw();
-
-    const sub = await reg.pushManager.getSubscription();
-
-    if(!sub){
-        throw Error(
-            "기기 알림부터 연결해주세요."
-        );
-    }
-
-    const {data,error} = await sb
-        .from("push_subscriptions")
-        .update({
-            test_requested_at:new Date().toISOString()
-        })
-        .eq("user_id",state.user.id)
-        .eq("endpoint",sub.endpoint)
-        .select("id")
-        .maybeSingle();
-
-    if(error || !data){
-        throw Error(
-            "테스트 요청을 저장하지 못했습니다. 다시 연결해주세요."
-        );
-    }
-
-    pushMessage(
-        "테스트 알림 요청 완료 · 다음 자동 갱신 또는 GitHub Actions 수동 실행에서 발송합니다. 1분 중복 제한이 있습니다."
-    );
-}
-
 async function disconnectPush(){
-
-    if(pushBusy || !state.user){
-        return;
+  if(pushBusy||!state.user)return;
+  pushBusy=true;
+  try{
+    const reg=await sw();const sub=await reg.pushManager.getSubscription();
+    if(sub){
+      const {error}=await sb.from("push_subscriptions").delete().eq("user_id",state.user.id).eq("endpoint",sub.endpoint);
+      if(error)throw error;
+      await sub.unsubscribe();
     }
-
-    pushBusy = true;
-
-    try{
-
-        const reg = await sw();
-
-        const sub =
-            await reg.pushManager.getSubscription();
-
-        if(sub){
-
-            const {error} = await sb
-                .from("push_subscriptions")
-                .delete()
-                .eq("user_id",state.user.id)
-                .eq("endpoint",sub.endpoint);
-
-            if(error) throw error;
-
-            await sub.unsubscribe();
-        }
-
-        pushMessage(
-            "기기 알림 연결 해제됨 · 관심 경기와 경기별 설정은 유지됩니다."
-        );
-
-    }catch(e){
-
-        pushMessage(
-            "연결 해제 실패: "+e.message
-        );
-
-    }finally{
-        pushBusy = false;
-    }
+    pushMessage("기기 알림 연결 해제됨 · 관심 경기와 경기별 설정은 유지됩니다.");
+  }catch(e){pushMessage("연결 해제 실패: "+e.message)}finally{pushBusy=false}
 }
-
 async function checkPush(){
-
-    if(!supported()){
-        pushMessage(pushHint());
-        return;
-    }
-
-    if(Notification.permission==="denied"){
-
-        pushMessage(
-            "알림이 차단되었습니다. 브라우저 설정에서 허용해주세요."
-        );
-
-        return;
-    }
-
-    try{
-
-        const reg = await sw();
-
-        const sub =
-            await reg.pushManager.getSubscription();
-
-        if(!sub){
-
-            pushMessage(
-                "기기 알림 미연결 · 경기에서 알림 설정을 누르면 연결합니다."
-            );
-
-            return;
-        }
-
-        const {data,error} = await sb
-            .from("push_subscriptions")
-            .select("id")
-            .eq("user_id",state.user.id)
-            .eq("endpoint",sub.endpoint)
-            .maybeSingle();
-
-        if(error) throw error;
-
-        pushMessage(
-            data
-                ? "이 기기 알림 연결됨 · 알림을 켠 경기만 발송"
-                : "기기 알림을 다시 연결해주세요."
-        );
-
-    }catch(e){
-
-        pushMessage(
-            "알림 연결 확인 실패: "+e.message
-        );
-    }
+  if(!supported()){pushMessage(pushHint());return}
+  if(Notification.permission==="denied"){pushMessage("알림이 차단되었습니다. 브라우저 설정에서 허용해주세요.");return}
+  try{
+    const reg=await sw(),sub=await reg.pushManager.getSubscription();
+    if(!sub){pushMessage("기기 알림 미연결 · 경기에서 알림 설정을 누르면 연결합니다.");return}
+    const {data,error}=await sb.from("push_subscriptions").select("id").eq("user_id",state.user.id).eq("endpoint",sub.endpoint).maybeSingle();
+    if(error)throw error;
+    pushMessage(data?"이 기기 알림 연결됨 · 알림을 켠 경기만 발송":"기기 알림을 다시 연결해주세요.");
+  }catch(e){pushMessage("알림 연결 확인 실패: "+e.message)}
 }
-
 async function loadPreferences(){
-
-    if(!state.user) return;
-
-    const currentUser = state.user.id;
-
-    const rows = [];
-
-    for(let offset=0;;offset+=500){
-
-        const {data,error} = await sb
-            .from("user_alerts")
-            .select("fight_id,enabled")
-            .eq("user_id",currentUser)
-            .order("fight_id")
-            .range(offset,offset+499);
-
-        if(error) throw error;
-
-        rows.push(...(data||[]));
-
-        if(!data || data.length<500) break;
-    }
-
-    if(state.user?.id!==currentUser) return;
-
-    state.prefs = Object.fromEntries(
-        rows.map(x=>[
-            String(x.fight_id),
-            {enabled:x.enabled===true}
-        ])
-    );
-
-    state.prefsReady = true;
+  if(!state.user)return;
+  const currentUser=state.user.id,rows=[];
+  for(let offset=0;;offset+=500){
+    const {data,error}=await sb.from("user_alerts").select("fight_id,enabled").eq("user_id",currentUser).order("fight_id").range(offset,offset+499);
+    if(error)throw error;
+    rows.push(...(data||[]));if(!data||data.length<500)break;
+  }
+  if(state.user?.id!==currentUser)return;
+  state.prefs=Object.fromEntries(rows.map(x=>[String(x.fight_id),{enabled:x.enabled===true}]));
+  state.prefsReady=true;
 }
-
 async function login(){
-
-    if(booting || state.user) return;
-
-    if(!sb){
-        authMessage(
-            "연결 라이브러리를 불러오지 못했습니다."
-        );
-        return;
+  if(booting||state.user)return;
+  if(!sb){authMessage("연결 라이브러리를 불러오지 못했습니다.");return}
+  booting=true;
+  const btn=document.getElementById("login-button");btn.disabled=true;
+  authMessage("기기 연결 중…");
+  try{
+    let {data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    let u=data?.session?.user;
+    if(!u){
+      const created=await sb.auth.signInAnonymously();
+      if(created.error)throw created.error;
+      u=created.data.user;
     }
-
-    booting = true;
-
-    const btn =
-        document.getElementById("login-button");
-
-    btn.disabled = true;
-
-    authMessage("기기 연결 중…");
-
-    try{
-
-        let {data,error} =
-            await sb.auth.getSession();
-
-        if(error) throw error;
-
-        let u = data?.session?.user;
-
-        if(!u){
-
-            const created =
-                await sb.auth.signInAnonymously();
-
-            if(created.error){
-                throw created.error;
-            }
-
-            u = created.data.user;
-        }
-
-        if(!u){
-            throw Error(
-                "기기 계정을 생성하지 못했습니다."
-            );
-        }
-
-        state.user = u;
-        state.view = "list";
-
-        showGate(false);
-        render();
-
-        try{
-            await loadPreferences();
-        }
-        catch(e){
-            uiMessage(
-                "개인 설정 조회 실패: "+e.message,
-                true
-            );
-        }
-
-        render();
-
-        await load();
-
-        checkPush();
-
-    }catch(e){
-
-        authMessage(
-            "기기 연결 실패: "+e.message
-        );
-
-        showGate(true);
-
-    }finally{
-
-        booting = false;
-        btn.disabled = false;
-    }
+    if(!u)throw Error("기기 계정을 생성하지 못했습니다.");
+    state.user=u;state.view="list";showGate(false);render();
+    try{await loadPreferences()}catch(e){uiMessage("개인 설정 조회 실패: "+e.message,true)}
+    render();await load();checkPush();
+  }catch(e){authMessage("기기 연결 실패: "+e.message);showGate(true)}
+  finally{booting=false;btn.disabled=false}
 }
 
-const esc = s=>String(s??"").replace(
-    /[&<>"']/g,
-    c=>({
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#39;"
-    }[c])
-);
-
-const idOk = s=>/^\d+$/.test(String(s));
-
-function labelStatus(v){
-
-    return ({
-        pre:"예정",
-        scheduled:"예정",
-        in:"진행 중",
-        live:"진행 중",
-        post:"종료",
-        finished:"종료",
-        cancelled:"취소",
-        canceled:"취소",
-        postponed:"연기"
-    })[v] || "확인 중";
-}
-
-function statusBadge(v){
-
-    return '<span class="badge '+
-        (
-            ["live","in"].includes(v)
-                ? "live"
-                : ["finished","post"].includes(v)
-                    ? "done"
-                    : ""
-        )+
-        '">'+esc(labelStatus(v))+'</span>';
-}
-
-function group(v){
-
-    return ALIASES[
-        String(v||"")
-            .toLowerCase()
-            .replace(/[ -]+/g,"_")
-    ] || "unknown";
-}
-
-function division(v){
-
-    if(!v) return "체급 미정";
-
-    const k = String(v)
-        .toLowerCase()
-        .replace(/['’]/g,"")
-        .replace(/[-_]/g," ")
-        .trim();
-
-    if(DIVISIONS[k]) return DIVISIONS[k];
-
-    for(const [key,value] of
-        Object.entries(DIVISIONS)
-            .sort((a,b)=>b[0].length-a[0].length)
-    ){
-
-        if(k.startsWith(key+" ")){
-            return value;
-        }
-    }
-
-    return v;
-}
-
-function stance(v){
-
-    return ({
-        orthodox:"오소독스",
-        southpaw:"사우스포",
-        switch:"스위치",
-        open:"오픈"
-    })[String(v||"").toLowerCase()]
-        || v
-        || "정보 없음";
-}
-
-function date(v){
-
-    const d = new Date(v);
-
-    return v && !isNaN(+d)
-
-        ? new Intl.DateTimeFormat("ko-KR",{
-            timeZone:"Asia/Seoul",
-            year:"numeric",
-            month:"long",
-            day:"numeric",
-            weekday:"short",
-            hour:"2-digit",
-            minute:"2-digit",
-            hour12:false
-        }).format(d)
-
-        : "일정 미정";
-}
-
-function eventTitle(e){
-
-    return (
-        e.name_ko || e.name || "대회명 미정"
-    )
-    .replace(/UFC Fight Night/gi,"UFC 파이트 나이트")
-    .replace(/\s+vs\.?\s+/gi," 대 ");
-}
-
-function venue(v){
-
-    return !v
-
-        ? "장소 미정"
-
-        : Object.entries(VENUES).reduce(
-            (s,[a,b])=>s.replaceAll(a,b),
-            v
-        );
-}
-
-function record(v){
-
-    if(!v) return "전적 미제공";
-
-    const m = String(v).match(
-        /^\s*(\d+)\s*-\s*(\d+)(?:\s*-\s*(\d+))?(.*)$/
-    );
-
-    if(!m) return String(v);
-
-    return m[1]+"승 "+m[2]+"패"+
-
-        (
-            m[3]!==undefined
-                ? " "+m[3]+"무"
-                : ""
-        )+
-
-        (
-            m[4].trim()
-                ? " · "+m[4].trim()
-                : ""
-        );
-}
-
-function country(v){
-
-    return v
-        ? COUNTRIES[v] || v
-        : "정보 없음";
-}
-
-function measure(v,unit){
-
-    return v!==null &&
-        v!==undefined &&
-        v!=="" &&
-        Number.isFinite(Number(v))
-
-        ? Number(v).toLocaleString("ko-KR",{
-            maximumFractionDigits:1
-        })+unit
-
-        : "정보 없음";
-}
-
-function profile(f,side){
-
-    const obj = f[side+"_profile"];
-
-    return {
-        ...(
-            obj &&
-            typeof obj==="object" &&
-            !Array.isArray(obj)
-                ? obj
-                : {}
-        ),
-
-        name:(obj&&obj.name)
-            || f[side+"_fighter"]
-            || "선수 미정"
-    };
-}
-
-function name(p){
-
-    return p.name_ko || p.name;
-}
-
-function secureImage(u){
-
-    return typeof u==="string" &&
-        u.startsWith("https://a.espncdn.com/")
-            ? u
-            : null;
-}
-
-function avatar(p){
-
-    const u = secureImage(p.image_url);
-
-    return '<div class="avatar" aria-hidden="true">'+
-
-        (
-            u
-                ? '<img alt="" src="'+esc(u)+
-                  '" loading="lazy" onerror="this.parentNode.textContent=\'•\'">'
-                : '•'
-        )+
-
-        '</div>';
-}
-
-function resultBadge(f,side){
-
-    if(!["finished","post"].includes(f.status)){
-        return "";
-    }
-
-    const code =
-        f.fight_result?.[side] || "unknown";
-
-    const label = ({
-        win:"승리",
-        loss:"패배",
-        draw:"무승부",
-        no_contest:"무효경기",
-        unknown:"결과 미확인"
-    })[code] || "결과 미확인";
-
-    const safe = [
-        "win","loss","draw","no_contest"
-    ].includes(code) ? code : "unknown";
-
-    return '<span class="result-chip '+
-        safe+'">'+label+'</span>';
-}
-
-function fighterSmall(p,f,side,right=false){
-
-    return '<div class="fighter '+
-        (right?"right":"")+
-        '">'+
-
-        avatar(p)+
-
-        '<div><div class="fname">'+
-
-        esc(name(p))+
-        resultBadge(f,side)+
-
-        '</div>'+
-
-        (
-            p.name_ko
-                ? '<div class="original">'+
-                  esc(p.name)+'</div>'
-                : ''
-        )+
-
-        '<div class="record">'+
-        esc(record(p.record))+
-
-        '</div></div></div>';
-}
-
-function event(){
-
-    return state.events.find(
-        e=>e.id===state.eventId
-    ) || null;
-}
-
-function isFavorite(f){
-
-    return Boolean(state.prefs[f.id]);
-}
-
-function isEnabled(f){
-
-    return state.prefs[f.id]?.enabled===true;
-}
-
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const idOk=s=>/^\d+$/.test(String(s));
+function labelStatus(v){return ({pre:"예정",scheduled:"예정",in:"진행 중",live:"진행 중",post:"종료",finished:"종료",cancelled:"취소",canceled:"취소",postponed:"연기"})[v]||"확인 중"}
+function statusBadge(v){return '<span class="badge '+(["live","in"].includes(v)?"live":["finished","post"].includes(v)?"done":"")+'">'+esc(labelStatus(v))+'</span>'}
+function group(v){return ALIASES[String(v||"").toLowerCase().replace(/[ -]+/g,"_")]||"unknown"}
+function division(v){if(!v)return "체급 미정";const k=String(v).toLowerCase().replace(/['’]/g,"").replace(/[-_]/g," ").trim();if(DIVISIONS[k])return DIVISIONS[k];for(const [key,value] of Object.entries(DIVISIONS).sort((a,b)=>b[0].length-a[0].length))if(k.startsWith(key+" "))return value;return v}
+function stance(v){return ({orthodox:"오소독스",southpaw:"사우스포",switch:"스위치",open:"오픈"})[String(v||"").toLowerCase()]||v||"정보 없음"}
+function date(v){const d=new Date(v);return v&&!isNaN(+d)?new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"long",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).format(d):"일정 미정"}
+function eventTitle(e){return (e.name_ko||e.name||"대회명 미정").replace(/UFC Fight Night/gi,"UFC 파이트 나이트").replace(/\s+vs\.?\s+/gi," 대 ")}
+function venue(v){return !v?"장소 미정":Object.entries(VENUES).reduce((s,[a,b])=>s.replaceAll(a,b),v)}
+function record(v){if(!v)return "전적 미제공";const m=String(v).match(/^\s*(\d+)\s*-\s*(\d+)(?:\s*-\s*(\d+))?(.*)$/);if(!m)return String(v);return m[1]+"승 "+m[2]+"패"+(m[3]!==undefined?" "+m[3]+"무":"")+(m[4].trim()?" · "+m[4].trim():"")}
+function country(v){return v?COUNTRIES[v]||v:"정보 없음"}
+function measure(v,unit){return v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?Number(v).toLocaleString("ko-KR",{maximumFractionDigits:1})+unit:"정보 없음"}
+function profile(f,side){const obj=f[side+"_profile"];return {...(obj&&typeof obj==="object"&&!Array.isArray(obj)?obj:{}),name:(obj&&obj.name)||f[side+"_fighter"]||"선수 미정"}}
+function name(p){return p.name_ko||p.name}
+function secureImage(u){return typeof u==="string"&&u.startsWith("https://a.espncdn.com/")?u:null}
+function avatar(p){const u=secureImage(p.image_url);return '<div class="avatar" aria-hidden="true">'+(u?'<img alt="" src="'+esc(u)+'" loading="lazy" onerror="this.parentNode.textContent=\'•\'">':'•')+'</div>'}
+function resultBadge(f,side){if(!["finished","post"].includes(f.status))return "";const code=f.fight_result?.[side]||"unknown";const label=({win:"승리",loss:"패배",draw:"무승부",no_contest:"무효경기",unknown:"결과 미확인"})[code]||"결과 미확인";const safe=["win","loss","draw","no_contest"].includes(code)?code:"unknown";return '<span class="result-chip '+safe+'">'+label+'</span>'}
+function fighterSmall(p,f,side,right=false){return '<div class="fighter '+(right?"right":"")+'">'+avatar(p)+'<div><div class="fname">'+esc(name(p))+resultBadge(f,side)+'</div>'+(p.name_ko?'<div class="original">'+esc(p.name)+'</div>':'')+'<div class="record">'+esc(record(p.record))+'</div></div></div>'}
+function event(){return state.events.find(e=>e.id===state.eventId)||null}
+function isFavorite(f){return Boolean(state.prefs[f.id])}
+function isEnabled(f){return state.prefs[f.id]?.enabled===true}
 function canAlarm(f){
-
-    const e = state.events.find(
-        e=>e.id===f.event_id
-    );
-
-    return ["scheduled","pre"].includes(f.status) &&
-
-        ![
-            "finished",
-            "post",
-            "canceled",
-            "cancelled",
-            "postponed"
-        ].includes(e?.status);
+  const e=state.events.find(e=>e.id===f.event_id);
+  return ["scheduled","pre"].includes(f.status)&&!["finished","post","canceled","cancelled","postponed"].includes(e?.status);
 }
-
 function prefButtons(f){
-
-    const disabled =
-        !state.prefsReady || state.busy.has(f.id)
-            ? " disabled"
-            : "";
-
-    const favor =
-
-        '<button class="bell favorite '+
-        (isFavorite(f)?"on":"")+
-        '" data-action="favorite" data-id="'+
-        esc(f.id)+
-        '" aria-pressed="'+isFavorite(f)+'"'+
-        disabled+'>'+
-
-        (
-            isFavorite(f)
-                ? "★ 관심 해제"
-                : "☆ 관심 등록"
-        )+
-
-        '</button>';
-
-    const alrm =
-
-        (canAlarm(f)||isEnabled(f))
-
-        ? '<button class="bell alarm '+
-          (isEnabled(f)?"on":"")+
-          '" data-action="alarm" data-id="'+
-          esc(f.id)+
-          '" aria-pressed="'+isEnabled(f)+'"'+
-          disabled+'>'+
-
-          (
-              isEnabled(f)
-                  ? "알림 해제"
-                  : "알림 설정"
-          )+
-
-          '</button>'
-
-        : "";
-
-    return favor+alrm;
+  const disabled=!state.prefsReady||state.busy.has(f.id)?" disabled":"";
+  const favor='<button class="bell favorite '+(isFavorite(f)?"on":"")+'" data-action="favorite" data-id="'+esc(f.id)+'" aria-pressed="'+isFavorite(f)+'"'+disabled+'>'+(isFavorite(f)?"★ 관심 해제":"☆ 관심 등록")+'</button>';
+  const alrm=(canAlarm(f)||isEnabled(f))?'<button class="bell alarm '+(isEnabled(f)?"on":"")+'" data-action="alarm" data-id="'+esc(f.id)+'" aria-pressed="'+isEnabled(f)+'"'+disabled+'>'+(isEnabled(f)?"알림 해제":"알림 설정")+'</button>':"";
+  return favor+alrm;
 }
-
 async function updatePreference(f,action){
-
-    if(
-        !state.user ||
-        !state.prefsReady ||
-        state.busy.has(f.id)
-    ){
-        return;
+  if(!state.user||!state.prefsReady||state.busy.has(f.id))return;
+  if(action==="alarm"&&!isEnabled(f)&&!canAlarm(f))return;
+  const currentUser=state.user.id;
+  state.busy.add(f.id);render();
+  try{
+    if(action==="alarm"&&!isEnabled(f)){
+      try{await connectPush()}catch(e){
+        if(!isFavorite(f)){const {error}=await sb.from("user_alerts").upsert({user_id:currentUser,fight_id:f.id,enabled:false},{onConflict:"user_id,fight_id"});if(error)throw error;state.prefs[f.id]={enabled:false};}
+        pushMessage("알림 설정 실패: "+e.message);uiMessage("관심 경기는 저장했지만 알림은 켜지지 않았습니다.",true);return;
+      }
     }
-
-    if(
-        action==="alarm" &&
-        !isEnabled(f) &&
-        !canAlarm(f)
-    ){
-        return;
+    if(action==="favorite"&&isFavorite(f)){
+      const {error}=await sb.from("user_alerts").delete().eq("user_id",currentUser).eq("fight_id",f.id);
+      if(error)throw error;
+      if(state.user?.id===currentUser)delete state.prefs[f.id];
+      uiMessage("관심 경기와 해당 알림 설정을 해제했습니다.");
+    }else{
+      const enabled=action==="alarm"?!isEnabled(f):false;
+      const {error}=await sb.from("user_alerts").upsert({user_id:currentUser,fight_id:f.id,enabled},{onConflict:"user_id,fight_id"});
+      if(error)throw error;
+      if(state.user?.id===currentUser)state.prefs[f.id]={enabled};
+      uiMessage(enabled?"관심 경기와 알림 설정을 저장했습니다.":action==="alarm"?"알림 설정만 해제했습니다. 관심 경기는 유지됩니다.":"관심 경기를 등록했습니다.");
     }
-
-    const currentUser = state.user.id;
-
-    state.busy.add(f.id);
-
-    render();
-
-    try{
-
-        if(action==="alarm" && !isEnabled(f)){
-
-            try{
-                await connectPush();
-            }
-            catch(e){
-
-                if(!isFavorite(f)){
-
-                    const {error} = await sb
-                        .from("user_alerts")
-                        .upsert(
-                            {
-                                user_id:currentUser,
-                                fight_id:f.id,
-                                enabled:false
-                            },
-                            {onConflict:"user_id,fight_id"}
-                        );
-
-                    if(error) throw error;
-
-                    state.prefs[f.id] = {
-                        enabled:false
-                    };
-                }
-
-                pushMessage(
-                    "알림 설정 실패: "+e.message
-                );
-
-                uiMessage(
-                    "관심 경기는 저장했지만 알림은 켜지지 않았습니다.",
-                    true
-                );
-
-                return;
-            }
-        }
-
-        if(
-            action==="favorite" &&
-            isFavorite(f)
-        ){
-
-            const {error} = await sb
-                .from("user_alerts")
-                .delete()
-                .eq("user_id",currentUser)
-                .eq("fight_id",f.id);
-
-            if(error) throw error;
-
-            if(state.user?.id===currentUser){
-                delete state.prefs[f.id];
-            }
-
-            uiMessage(
-                "관심 경기와 해당 알림 설정을 해제했습니다."
-            );
-
-        }else{
-
-            const enabled =
-                action==="alarm"
-                    ? !isEnabled(f)
-                    : false;
-
-            const {error} = await sb
-                .from("user_alerts")
-                .upsert(
-                    {
-                        user_id:currentUser,
-                        fight_id:f.id,
-                        enabled
-                    },
-                    {onConflict:"user_id,fight_id"}
-                );
-
-            if(error) throw error;
-
-            if(state.user?.id===currentUser){
-                state.prefs[f.id] = {enabled};
-            }
-
-            uiMessage(
-                enabled
-                    ? "관심 경기와 알림 설정을 저장했습니다."
-                    : action==="alarm"
-                        ? "알림 설정만 해제했습니다. 관심 경기는 유지됩니다."
-                        : "관심 경기를 등록했습니다."
-            );
-        }
-
-    }catch(e){
-
-        uiMessage(
-            "설정을 저장하지 못했습니다: "+e.message,
-            true
-        );
-
-    }finally{
-
-        state.busy.delete(f.id);
-
-        render();
-    }
+  }catch(e){uiMessage("설정을 저장하지 못했습니다: "+e.message,true)}
+  finally{state.busy.delete(f.id);render()}
 }
-
-function fightById(id){
-
-    return state.events
-        .flatMap(e=>e.fights)
-        .find(f=>f.id===String(id));
-}
-
+function fightById(id){return state.events.flatMap(e=>e.fights).find(f=>f.id===String(id))}
 function card(f){
-
-    const g = group(f.card_type);
-
-    return '<article class="fight '+
-
-        (
-            ["main_event","co_main"].includes(g)
-                ? "highlight"
-                : ""
-        )+
-
-        '"><div class="fight-top"><div>'+
-
-        '<span class="fight-type">'+
-        esc(GROUP_LABEL[g])+
-
-        '</span> <span class="fight-meta">· '+
-
-        esc(division(f.division))+
-
-        ' · '+esc(f.rounds)+'라운드</span></div>'+
-
-        statusBadge(f.status)+
-
-        '</div><div class="match">'+
-
-        fighterSmall(profile(f,"red"),f,"red")+
-
-        '<span class="versus">대</span>'+
-
-        fighterSmall(
-            profile(f,"blue"),f,"blue",true
-        )+
-
-        '<div class="fight-action">'+
-
-        '<button class="detail-btn" data-action="detail" data-id="'+
-
-        esc(f.id)+
-
-        '">선수 정보</button>'+
-
-        prefButtons(f)+
-
-        '</div></div>'+
-
-        (
-            f.category_source==="card_order"
-                ? '<p class="footnote">코메인 분류: ESPN 카드 편성 순서 기준</p>'
-                : ''
-        )+
-
-        '</article>';
+  const g=group(f.card_type);
+  return '<article class="fight '+(["main_event","co_main"].includes(g)?"highlight":"")+'"><div class="fight-top"><div><span class="fight-type">'+esc(GROUP_LABEL[g])+'</span> <span class="fight-meta">· '+esc(division(f.division))+' · '+esc(f.rounds)+'라운드</span></div>'+statusBadge(f.status)+'</div><div class="match">'+fighterSmall(profile(f,"red"),f,"red")+'<span class="versus">대</span>'+fighterSmall(profile(f,"blue"),f,"blue",true)+'<div class="fight-action"><button class="detail-btn" data-action="detail" data-id="'+esc(f.id)+'">선수 정보</button>'+prefButtons(f)+'</div></div>'+(f.category_source==="card_order"?'<p class="footnote">코메인 분류: ESPN 카드 편성 순서 기준</p>':'')+'</article>';
 }
-
-function eventBar(e){
-
-    if(!e) return "";
-
-    return '<section class="eventbar"><div>'+
-
-        statusBadge(e.status)+
-
-        '<h2 class="eventtitle">'+
-
-        esc(eventTitle(e))+
-
-        '</h2><p class="eventmeta">'+
-
-        esc(date(e.starts_at))+
-
-        ' · '+esc(venue(e.venue))+
-
-        '</p></div>'+
-
-        '<div class="eventpicker">'+
-
-        '<label for="event-select">대회 선택</label>'+
-
-        '<select id="event-select">'+
-
-        state.events.map(x=>
-
-            '<option value="'+esc(x.id)+'" '+
-
-            (x.id===e.id?"selected":"")+
-
-            '>'+esc(eventTitle(x))+
-
-            ' · '+esc(labelStatus(x.status))+
-
-            '</option>'
-
-        ).join("")+
-
-        '</select></div></section>';
-}
-
-function listView(){
-
-    const e = event();
-
-    if(!e){
-
-        return '<div class="empty">'+
-
-            (
-                state.loading
-                    ? "경기 정보를 불러오는 중…"
-                    : state.error
-                        ? "경기 정보를 불러오지 못했습니다. 최신 일정 확인 버튼을 눌러 다시 시도하세요."
-                        : "현재 등록된 대회가 없습니다."
-            )+
-
-            '</div>';
-    }
-
-    const filters = [
-        ["all","전체 대진"],
-        ...GROUPS
-    ];
-
-    return eventBar(e)+
-
-        '<div class="filters" aria-label="경기 유형">'+
-
-        filters.map(([k,v])=>
-
-            '<button data-action="filter" data-target="'+
-
-            k+'" class="'+
-
-            (state.filter===k?"active":"")+
-
-            '">'+v+'</button>'
-
-        ).join("")+
-
-        '</div>'+
-
-        (
-            !e.fights.length
-
-                ? '<div class="empty">등록된 대진표가 아직 없습니다.</div>'
-
-                : GROUPS
-                    .filter(([k])=>
-                        state.filter==="all" ||
-                        state.filter===k
-                    )
-                    .map(([k,v])=>{
-
-                        const fights = e.fights.filter(
-                            f=>group(f.card_type)===k
-                        );
-
-                        if(
-                            !fights.length &&
-                            state.filter==="all"
-                        ){
-                            return "";
-                        }
-
-                        return '<section class="group">'+
-
-                            '<h2 class="group-title">'+
-
-                            v+' <span class="group-count">'+
-
-                            fights.length+
-
-                            '경기</span></h2>'+
-
-                            (
-                                fights.length
-                                    ? fights.map(card).join("")
-                                    : '<div class="empty">이 유형으로 확인된 경기가 없습니다.</div>'
-                            )+
-
-                            '</section>';
-
-                    }).join("")
-        )+
-
-        '<p class="footnote">선수 전적은 ESPN 제공 수치입니다. 미제공 정보 및 확인하지 못한 한국어 선수 이름은 원문이나 미제공으로 표시합니다. 대진표와 실제 경기 순서는 변경될 수 있습니다.</p>';
-}
-
-function profileDetail(p,f,side){
-
-    const rows = [
-        ["국적",country(p.country)],
-        ["체급",division(p.division||f.division)],
-        ["신장",measure(p.height_cm," cm")],
-        ["리치",measure(p.reach_cm," cm")],
-        ["체중",measure(p.weight_kg," kg")],
-        ["스탠스",stance(p.stance)]
-    ];
-
-    return '<article class="profile">'+
-
-        '<div class="profile-top">'+
-
-        avatar(p)+
-
-        '<div><h3 class="fname">'+
-
-        esc(name(p))+
-
-        resultBadge(f,side)+
-
-        '</h3>'+
-
-        (
-            p.name_ko
-                ? '<div class="original">'+
-                  esc(p.name)+'</div>'
-                : ''
-        )+
-
-        '<p class="record">'+
-
-        esc(record(p.record))+
-
-        '</p></div></div><dl class="stats">'+
-
-        rows.map(([k,v])=>
-
-            '<div><dt>'+k+'</dt><dd>'+
-
-            esc(v)+
-
-            '</dd></div>'
-
-        ).join("")+
-
-        '</dl></article>';
-}
-
+function eventBar(e){if(!e)return "";return '<section class="eventbar"><div>'+statusBadge(e.status)+'<h2 class="eventtitle">'+esc(eventTitle(e))+'</h2><p class="eventmeta">'+esc(date(e.starts_at))+' · '+esc(venue(e.venue))+'</p></div><div class="eventpicker"><label for="event-select">대회 선택</label><select id="event-select">'+state.events.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===e.id?"selected":"")+'>'+esc(eventTitle(x))+' · '+esc(labelStatus(x.status))+'</option>').join("")+'</select></div></section>'}
+function listView(){const e=event();if(!e)return '<div class="empty">'+(state.loading?"경기 정보를 불러오는 중…":state.error?"경기 정보를 불러오지 못했습니다. 최신 일정 확인 버튼을 눌러 다시 시도하세요.":"현재 등록된 대회가 없습니다.")+'</div>';const filters=[["all","전체 대진"],...GROUPS];return eventBar(e)+'<div class="filters" aria-label="경기 유형">'+filters.map(([k,v])=>'<button data-action="filter" data-target="'+k+'" class="'+(state.filter===k?"active":"")+'">'+v+'</button>').join("")+'</div>'+(!e.fights.length?'<div class="empty">등록된 대진표가 아직 없습니다.</div>':GROUPS.filter(([k])=>state.filter==="all"||state.filter===k).map(([k,v])=>{const fights=e.fights.filter(f=>group(f.card_type)===k);if(!fights.length&&state.filter==="all")return "";return '<section class="group"><h2 class="group-title">'+v+' <span class="group-count">'+fights.length+'경기</span></h2>'+(fights.length?fights.map(card).join(""):'<div class="empty">이 유형으로 확인된 경기가 없습니다.</div>')+'</section>'}).join(""))+'<p class="footnote">선수 전적은 ESPN 제공 수치입니다. 미제공 정보 및 확인하지 못한 한국어 선수 이름은 원문이나 미제공으로 표시합니다. 대진표와 실제 경기 순서는 변경될 수 있습니다.</p>'}
+function profileDetail(p,f,side){const rows=[["국적",country(p.country)],["체급",division(p.division||f.division)],["신장",measure(p.height_cm," cm")],["리치",measure(p.reach_cm," cm")],["체중",measure(p.weight_kg," kg")],["스탠스",stance(p.stance)]];return '<article class="profile"><div class="profile-top">'+avatar(p)+'<div><h3 class="fname">'+esc(name(p))+resultBadge(f,side)+'</h3>'+(p.name_ko?'<div class="original">'+esc(p.name)+'</div>':'')+'<p class="record">'+esc(record(p.record))+'</p></div></div><dl class="stats">'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl></article>'}
 function detailView(){
-
-    const f = fightById(state.fightId);
-
-    if(!f) return listView();
-
-    return '<div class="detail-head">'+
-
-        '<button class="secondary" data-action="back">← 경기 목록</button>'+
-
-        '<h2>'+esc(GROUP_LABEL[group(f.card_type)])+
-
-        ' 선수 비교</h2>'+
-
-        statusBadge(f.status)+
-
-        '</div><p class="subtitle">'+
-
-        esc(division(f.division))+
-
-        ' · '+esc(f.rounds)+'라운드</p>'+
-
-        '<div class="comparison">'+
-
-        profileDetail(profile(f,"red"),f,"red")+
-
-        profileDetail(profile(f,"blue"),f,"blue")+
-
-        '</div><div class="fight-action">'+
-
-        prefButtons(f)+
-
-        '</div><p class="footnote">전적 및 프로필: ESPN. 경기 결과는 확인된 승리·패배 플래그 또는 명시된 무승부·무효경기만 표시합니다. 체중은 프로필 체중이며 미제공 값은 추정하지 않습니다.</p>';
+  const f=fightById(state.fightId);if(!f)return listView();
+  return '<div class="detail-head"><button class="secondary" data-action="back">← 경기 목록</button><h2>'+esc(GROUP_LABEL[group(f.card_type)])+' 선수 비교</h2>'+statusBadge(f.status)+'</div><p class="subtitle">'+esc(division(f.division))+' · '+esc(f.rounds)+'라운드</p><div class="comparison">'+profileDetail(profile(f,"red"),f,"red")+profileDetail(profile(f,"blue"),f,"blue")+'</div><div class="fight-action">'+prefButtons(f)+'</div><p class="footnote">전적 및 프로필: ESPN. 경기 결과는 확인된 승리·패배 플래그 또는 명시된 무승부·무효경기만 표시합니다. 체중은 프로필 체중이며 미제공 값은 추정하지 않습니다.</p>';
 }
-
 function alertsView(){
-
-    const fs = state.events
-        .flatMap(e=>e.fights)
-        .filter(isFavorite);
-
-    return '<h2 class="group-title">내 관심 경기</h2>'+
-
-        '<p class="countnote">'+
-
-        fs.length+
-
-        '경기 · 이 기기에 연결된 계정에 저장됩니다.</p>'+
-
-        (
-            state.prefsReady
-
-                ? (
-                    fs.length
-                        ? fs.map(card).join("")
-                        : '<div class="empty">관심 경기를 등록해 주세요. 알림을 설정해도 자동으로 관심 경기에 추가됩니다.</div>'
-                )
-
-                : '<div class="empty">개인 설정을 불러오는 중입니다.</div>'
-        );
+  const fs=state.events.flatMap(e=>e.fights).filter(isFavorite);
+  return '<h2 class="group-title">내 관심 경기</h2><p class="countnote">'+fs.length+'경기 · 이 기기에 연결된 계정에 저장됩니다.</p>'+(state.prefsReady?(fs.length?fs.map(card).join(""):'<div class="empty">관심 경기를 등록해 주세요. 알림을 설정해도 자동으로 관심 경기에 추가됩니다.</div>'):'<div class="empty">개인 설정을 불러오는 중입니다.</div>');
 }
-
 function alarmsView(){
-
-    const fs = state.events
-        .flatMap(e=>e.fights)
-        .filter(isEnabled);
-
-    const upcoming = fs.filter(canAlarm);
-
-    const ended = fs.filter(f=>!canAlarm(f));
-
-    return '<h2 class="group-title">내 알림</h2>'+
-
-        '<p class="connection-note">알림을 켠 예정 경기만 발송합니다. 시작 시간과 경기 편성 변경, 데이터 갱신 지연 및 기기 설정에 따라 알림이 늦거나 누락될 수 있습니다.</p>'+
-
-        (
-            state.prefsReady
-
-            ? '<h3 class="group-title">알림 설정 '+
-
-              upcoming.length+'경기</h3>'+
-
-              (
-                  upcoming.length
-                      ? upcoming.map(card).join("")
-                      : '<div class="empty">알림을 설정한 예정 경기가 없습니다.</div>'
-              )+
-
-              (
-                  ended.length
-
-                      ? '<h3 class="group-title" style="margin-top:18px">종료 또는 알림 불가 경기</h3>'+
-
-                        ended.map(card).join("")
-
-                      : ""
-              )
-
-            : '<div class="empty">개인 설정을 불러오는 중입니다.</div>'
-        );
+  const fs=state.events.flatMap(e=>e.fights).filter(isEnabled);
+  const upcoming=fs.filter(canAlarm);
+  const ended=fs.filter(f=>!canAlarm(f));
+  return '<h2 class="group-title">내 알림</h2><p class="connection-note">알림을 켠 예정 경기만 발송합니다. 시작 시간과 경기 편성 변경, 데이터 갱신 지연 및 기기 설정에 따라 알림이 늦거나 누락될 수 있습니다.</p>'+(state.prefsReady?'<h3 class="group-title">알림 설정 '+upcoming.length+'경기</h3>'+(upcoming.length?upcoming.map(card).join(""):'<div class="empty">알림을 설정한 예정 경기가 없습니다.</div>')+(ended.length?'<h3 class="group-title" style="margin-top:18px">종료 또는 알림 불가 경기</h3>'+ended.map(card).join(""):""):'<div class="empty">개인 설정을 불러오는 중입니다.</div>');
 }
-
 function render(){
-
-    document.getElementById("content").innerHTML =
-
-        ({
-            list:listView,
-            alerts:alertsView,
-            alarms:alarmsView,
-            detail:detailView
-        }[state.view] || listView)();
-
-    for(const k of ["list","alerts","alarms"]){
-
-        document.getElementById("nav-"+k)
-            .classList.toggle(
-
-                "active",
-
-                state.view===k ||
-
-                (
-                    k==="list" &&
-                    state.view==="detail"
-                )
-            );
-    }
+  document.getElementById("content").innerHTML=({list:listView,alerts:alertsView,alarms:alarmsView,detail:detailView}[state.view]||listView)();
+  for(const k of ["list","alerts","alarms"])document.getElementById("nav-"+k).classList.toggle("active",state.view===k||(k==="list"&&state.view==="detail"));
 }
-
-async function dbRead(table,params){
-
-    const rows = [];
-
-    for(let offset=0;;){
-
-        let u = new URL(
-            SUPABASE_URL+"/rest/v1/"+table
-        );
-
-        Object.entries({
-            ...params,
-            limit:500,
-            offset
-        }).forEach(([k,v])=>
-            u.searchParams.set(k,v)
-        );
-
-        const r = await fetch(u,{
-            headers:{
-                apikey:SUPABASE_KEY,
-                Accept:"application/json"
-            },
-            cache:"no-store"
-        });
-
-        if(!r.ok){
-            throw Error(
-                table+" HTTP "+r.status
-            );
-        }
-
-        const batch = await r.json();
-
-        if(!Array.isArray(batch)){
-            throw Error("응답 형식 오류");
-        }
-
-        rows.push(...batch);
-
-        if(!batch.length) return rows;
-
-        offset += batch.length;
-    }
-}
-
-async function load(){
-
-    if(state.loading || !state.user){
-        return;
-    }
-
-    state.loading = true;
-
-    const status =
-        document.getElementById("status");
-
-    const btn =
-        document.getElementById("refresh");
-
-    btn.disabled = true;
-
-    status.dataset.state = "";
-
-    status.textContent =
-        "Supabase 데이터 확인 중…";
-
-    if(!state.loaded) render();
-
-    try{
-
-        const [events,fights] = await Promise.all([
-
-            dbRead("events",{
-
-                select:"id,name,name_ko,starts_at,venue,status",
-
-                order:"starts_at.asc.nullslast,id.asc"
-
-            }),
-
-            dbRead("fights",{
-
-                select:"id,event_id,red_fighter,blue_fighter,card_type,bout_order,rounds,estimated_start_at,status,division,red_profile,blue_profile,category_source,fight_result,updated_at",
-
-                order:"event_id.asc,bout_order.asc,id.asc"
-
-            })
-        ]);
-
-        const map = new Map();
-
-        for(const f of fights){
-
-            if(
-                !idOk(f.id) ||
-                !idOk(f.event_id)
-            ){
-                continue;
-            }
-
-            f.id = String(f.id);
-
-            f.event_id = String(f.event_id);
-
-            if(!map.has(f.event_id)){
-                map.set(f.event_id,[]);
-            }
-
-            map.get(f.event_id).push(f);
-        }
-
-        const priority = e=>
-
-            ["live","in"].includes(e.status)
-
-                ? 0
-
-                : ["finished","post","cancelled","canceled"].includes(e.status) ||
-
-                  e.starts_at &&
-                  Date.parse(e.starts_at)<Date.now()-86400000
-
-                    ? 2
-
-                    : 1;
-
-        state.events = events
-
-            .filter(e=>idOk(e.id))
-
-            .map(e=>({
-                ...e,
-                id:String(e.id),
-                fights:map.get(String(e.id))||[]
-            }))
-
-            .filter(e=>e.name_ko||e.fights.length)
-
-            .sort((a,b)=>
-
-                priority(a)-priority(b)||
-
-                (
-                    priority(a)===2
-
-                    ? (Date.parse(b.starts_at)||0)-
-                      (Date.parse(a.starts_at)||0)
-
-                    : (Date.parse(a.starts_at)||Infinity)-
-                      (Date.parse(b.starts_at)||Infinity)
-                )
-            );
-
-        if(!event()){
-
-            state.eventId =
-                state.events[0]?.id || null;
-        }
-
-        if(!state.loaded){
-
-            const requested = new URLSearchParams(
-                location.search
-            ).get("fight");
-
-            const target =
-                requested && fightById(requested);
-
-            if(target){
-
-                state.eventId = target.event_id;
-                state.fightId = target.id;
-                state.view = "detail";
-                state.backView = "list";
-            }
-        }
-
-        if(
-            state.view==="detail" &&
-            !fightById(state.fightId)
-        ){
-            state.view = "list";
-        }
-
-        state.error = "";
-
-        state.loaded = true;
-
-        status.dataset.state = "ok";
-
-        status.textContent =
-
-            "DB 조회 성공 · 대회 "+
-
-            state.events.length+
-
-            "개 / 경기 "+
-
-            state.events.reduce(
-                (n,e)=>n+e.fights.length,0
-            )+
-
-            "개";
-
-        render();
-
-    }catch(e){
-
-        state.error = String(e.message);
-
-        status.dataset.state = "error";
-
-        status.textContent =
-            "DB 조회 실패 · "+state.error;
-
-        if(!state.loaded){
-
-            render();
-        }
-
-    }finally{
-
-        state.loading = false;
-        btn.disabled = false;
-    }
-}
-
+async function dbRead(table,params){const rows=[];for(let offset=0;;){let u=new URL(SUPABASE_URL+"/rest/v1/"+table);Object.entries({...params,limit:500,offset}).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u,{headers:{apikey:SUPABASE_KEY,Accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error(table+" HTTP "+r.status);const batch=await r.json();if(!Array.isArray(batch))throw Error("응답 형식 오류");rows.push(...batch);if(!batch.length)return rows;offset+=batch.length}}
+async function load(){if(state.loading||!state.user)return;state.loading=true;const status=document.getElementById("status"),btn=document.getElementById("refresh");btn.disabled=true;status.dataset.state="";status.textContent="Supabase 데이터 확인 중…";if(!state.loaded)render();try{const [events,fights]=await Promise.all([dbRead("events",{select:"id,name,name_ko,starts_at,venue,status",order:"starts_at.asc.nullslast,id.asc"}),dbRead("fights",{select:"id,event_id,red_fighter,blue_fighter,card_type,bout_order,rounds,estimated_start_at,status,division,red_profile,blue_profile,category_source,fight_result,updated_at",order:"event_id.asc,bout_order.asc,id.asc"})]);const map=new Map();for(const f of fights){if(!idOk(f.id)||!idOk(f.event_id))continue;f.id=String(f.id);f.event_id=String(f.event_id);if(!map.has(f.event_id))map.set(f.event_id,[]);map.get(f.event_id).push(f)}const priority=e=>["live","in"].includes(e.status)?0:["finished","post","cancelled","canceled"].includes(e.status)||e.starts_at&&Date.parse(e.starts_at)<Date.now()-86400000?2:1;state.events=events.filter(e=>idOk(e.id)).map(e=>({...e,id:String(e.id),fights:map.get(String(e.id))||[]})).filter(e=>e.name_ko||e.fights.length).sort((a,b)=>priority(a)-priority(b)||(priority(a)===2?(Date.parse(b.starts_at)||0)-(Date.parse(a.starts_at)||0):(Date.parse(a.starts_at)||Infinity)-(Date.parse(b.starts_at)||Infinity)));if(!event())state.eventId=state.events[0]?.id||null;if(!state.loaded){const requested=new URLSearchParams(location.search).get("fight");const target=requested&&fightById(requested);if(target){state.eventId=target.event_id;state.fightId=target.id;state.view="detail";state.backView="list";}}if(state.view==="detail"&&!fightById(state.fightId))state.view="list";state.error="";state.loaded=true;status.dataset.state="ok";status.textContent="DB 조회 성공 · 대회 "+state.events.length+"개 / 경기 "+state.events.reduce((n,e)=>n+e.fights.length,0)+"개";render()}catch(e){state.error=String(e.message);status.dataset.state="error";status.textContent="DB 조회 실패 · "+state.error;if(!state.loaded)render()}finally{state.loading=false;btn.disabled=false}}
 document.addEventListener("click",e=>{
-
-    const b = e.target.closest(
-        "button[data-action]"
-    );
-
-    if(!b) return;
-
-    const action = b.dataset.action;
-
-    if(action==="login"){
-
-        login();
-
-        return;
-    }
-
-    if(action==="push-connect"){
-
-        connectPush().catch(e=>
-            pushMessage(
-                "알림 연결 실패: "+e.message
-            )
-        );
-
-        return;
-    }
-
-    if(action==="push-disconnect"){
-
-        disconnectPush();
-
-        return;
-    }
-
-    if(action==="push-test"){
-
-        requestTest().catch(e=>
-            pushMessage(e.message)
-        );
-
-        return;
-    }
-
-    if(!state.user) return;
-
-    if(action==="refresh"){
-
-        if(!state.prefsReady){
-
-            loadPreferences()
-                .then(render)
-                .catch(e=>
-                    uiMessage(
-                        "개인 설정 조회 실패: "+e.message,
-                        true
-                    )
-                );
-        }
-
-        load();
-
-        return;
-    }
-
-    if(action==="nav"){
-
-        state.view = b.dataset.target;
-
-        if(state.view==="list"){
-
-            state.filter = "all";
-        }
-
-    }else if(action==="filter"){
-
-        state.filter = b.dataset.target;
-
-    }else if(action==="detail"){
-
-        state.fightId = b.dataset.id;
-        state.backView = state.view;
-        state.view = "detail";
-
-    }else if(action==="back"){
-
-        state.view = state.backView || "list";
-
-    }else if(
-        action==="favorite" ||
-        action==="alarm"
-    ){
-
-        const f = fightById(b.dataset.id);
-
-        if(f){
-
-            updatePreference(f,action);
-        }
-
-        return;
-    }
-
-    render();
+  const b=e.target.closest("button[data-action]");if(!b)return;
+  const action=b.dataset.action;
+  if(action==="login"){login();return}
+  if(action==="push-connect"){connectPush().catch(e=>pushMessage("알림 연결 실패: "+e.message));return}
+  if(action==="push-disconnect"){disconnectPush();return}
+  if(action==="push-test"){requestTest().catch(e=>pushMessage(e.message));return}
+  if(!state.user)return;
+  if(action==="refresh"){if(!state.prefsReady)loadPreferences().then(render).catch(e=>uiMessage("개인 설정 조회 실패: "+e.message,true));load();return}
+  if(action==="nav"){state.view=b.dataset.target;if(state.view==="list")state.filter="all"}
+  else if(action==="filter"){state.filter=b.dataset.target}
+  else if(action==="detail"){state.fightId=b.dataset.id;state.backView=state.view;state.view="detail"}
+  else if(action==="back"){state.view=state.backView||"list"}
+  else if(action==="favorite"||action==="alarm"){const f=fightById(b.dataset.id);if(f)updatePreference(f,action);return}
+  render();
 });
-
-document.addEventListener("change",e=>{
-
-    if(e.target.id==="event-select"){
-
-        state.eventId = e.target.value;
-        state.filter = "all";
-        state.view = "list";
-
-        render();
-    }
-});
-
-render();
-
-login();
-
-setInterval(()=>{
-
-    if(!document.hidden && state.user){
-
-        load();
-    }
-
-},5*60*1000);
-
+document.addEventListener("change",e=>{if(e.target.id==="event-select"){state.eventId=e.target.value;state.filter="all";state.view="list";render()}});
+render();login();
+setInterval(()=>{if(!document.hidden&&state.user)load()},5*60*1000);
 </script>
 </body>
 </html>
