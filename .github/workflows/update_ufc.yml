@@ -26,20 +26,3 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python3 scripts/update_ufc.py
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Install Web Push
-        run: npm install --prefix "$RUNNER_TEMP/ufc-push" --no-package-lock --no-save web-push@3.6.7
-
-      - name: Send imminent fight notifications
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-        run: |
-          export NODE_PATH="$RUNNER_TEMP/ufc-push/node_modules"
-          node scripts/send_push.cjs
