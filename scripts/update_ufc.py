@@ -1,4 +1,4 @@
-"""UFC ALERT 2.0 — ESPN scoreboard + optional fightcenter enrichment -> Supabase."""
+"""UFC ALERT 3.0 — ESPN scoreboard + optional fightcenter enrichment -> Supabase."""
 import json
 import os
 import re
@@ -29,130 +29,129 @@ CARD = {
 }
 
 NAME_KO = {
-    "Roque Conceição": "호키 콘세이상",
-    "Nilson Rojas": "닐손 로하스",
-    "Jon Jones": "존 존스",
-    "Tom Aspinall": "톰 아스피날",
-    "Ciryl Gane": "시릴 간",
-    "Alex Pereira": "알렉스 페레이라",
-    "Magomed Ankalaev": "마고메드 안칼라예프",
-    "Jiri Prochazka": "이리 프로하츠카",
-    "Jiří Procházka": "이리 프로하츠카",
-    "Jan Blachowicz": "얀 블라호비치",
-    "Jamahal Hill": "자마할 힐",
-    "Khalil Rountree Jr.": "칼릴 라운트리 주니어",
-    "Carlos Ulberg": "카를로스 울버그",
-    "Aleksandar Rakic": "알렉산다르 라키치",
-    "Dricus Du Plessis": "드리커스 뒤 플레시",
-    "Khamzat Chimaev": "함자트 치마예프",
-    "Sean Strickland": "션 스트릭랜드",
-    "Israel Adesanya": "이스라엘 아데산야",
-    "Robert Whittaker": "로버트 휘태커",
-    "Nassourdine Imavov": "나수르딘 이마보프",
-    "Caio Borralho": "카이오 보할류",
-    "Brendan Allen": "브렌던 앨런",
-    "Paulo Costa": "파울로 코스타",
-    "Jared Cannonier": "재러드 캐노니어",
-    "Anthony Hernandez": "앤서니 에르난데스",
-    "Reinier de Ridder": "레이니어 더 리더",
-    "Islam Makhachev": "이슬람 마카체프",
-    "Ilia Topuria": "일리아 토푸리아",
-    "Charles Oliveira": "찰스 올리베이라",
-    "Arman Tsarukyan": "아르만 차루키안",
-    "Justin Gaethje": "저스틴 게이치",
-    "Dustin Poirier": "더스틴 포이리에",
-    "Max Holloway": "맥스 할로웨이",
-    "Paddy Pimblett": "패디 핌블렛",
-    "Dan Hooker": "댄 후커",
-    "Beneil Dariush": "베닐 다리우쉬",
-    "Rafael Fiziev": "라파엘 피지예프",
-    "Mateusz Gamrot": "마테우시 감롯",
-    "Michael Chandler": "마이클 챈들러",
-    "Benoit Saint Denis": "브누아 생드니",
-    "Jack Della Maddalena": "잭 델라 마달레나",
-    "Belal Muhammad": "벨랄 무하마드",
-    "Shavkat Rakhmonov": "샤브캇 라흐모노프",
-    "Leon Edwards": "리온 에드워즈",
-    "Kamaru Usman": "카마루 우스만",
-    "Ian Machado Garry": "이안 마차도 개리",
-    "Sean Brady": "션 브래디",
-    "Joaquin Buckley": "호아킨 버클리",
-    "Michael Morales": "마이클 모랄레스",
-    "Carlos Prates": "카를로스 프라테스",
-    "Gabriel Bonfim": "가브리엘 본핌",
-    "Alexander Volkanovski": "알렉산더 볼카노프스키",
-    "Movsar Evloev": "모브사르 에블로예프",
-    "Diego Lopes": "디에고 로페스",
-    "Yair Rodriguez": "야이르 로드리게스",
-    "Brian Ortega": "브라이언 오르테가",
-    "Arnold Allen": "아놀드 앨런",
-    "Josh Emmett": "조쉬 에밋",
-    "Aljamain Sterling": "알저메인 스털링",
-    "Lerone Murphy": "리론 머피",
-    "Jean Silva": "장 실바",
-    "Aaron Pico": "애런 피코",
-    "Leroy Douglas": "리로이 더글러스",
-    "Merab Dvalishvili": "메랍 드발리쉬빌리",
-    "Petr Yan": "페트르 얀",
-    "Sean O'Malley": "션 오말리",
-    "Umar Nurmagomedov": "우마르 누르마고메도프",
-    "Cory Sandhagen": "코리 샌드헤이건",
-    "Marlon Vera": "말론 베라",
-    "Song Yadong": "송 야동",
-    "Deiveson Figueiredo": "데이베손 피게레도",
-    "Mario Bautista": "마리오 바티스타",
-    "Aiemann Zahabi": "아이먼 자하비",
-    "Alexandre Pantoja": "알렉산드레 판토자",
-    "Brandon Moreno": "브랜든 모레노",
-    "Brandon Royval": "브랜든 로이발",
-    "Manel Kape": "마넬 캅",
-    "Kai Kara-France": "카이 카라프랑스",
-    "Tatsuro Taira": "타이라 타츠로",
-    "Joshua Van": "조슈아 밴",
-    "Asu Almabayev": "아수 알마바예프",
-    "Steve Erceg": "스티브 얼섹",
-    "Valentina Shevchenko": "발렌티나 셰브첸코",
-    "Zhang Weili": "장웨일리",
-    "Alexa Grasso": "알렉사 그라소",
-    "Manon Fiorot": "마농 피오로",
-    "Erin Blanchfield": "에린 블랜치필드",
-    "Natalia Silva": "나탈리아 실바",
-    "Rose Namajunas": "로즈 나마유나스",
-    "Tatiana Suarez": "타티아나 수아레스",
-    "Amanda Lemos": "아만다 레모스",
-    "Yan Xiaonan": "옌샤오난",
-    "Mackenzie Dern": "맥켄지 던",
-    "Virna Jandiroba": "비르나 잔디로바",
-    "Kayla Harrison": "케일라 해리슨",
-    "Julianna Pena": "줄리아나 페냐",
-    "Raquel Pennington": "라켈 페닝턴",
-    "Holly Holm": "홀리 홈",
-    "Mayra Bueno Silva": "마이라 부에노 실바",
-    "Park Jun-yong": "박준용",
-    "Jun Yong Park": "박준용",
-    "Junyong Park": "박준용",
-    "Seung Woo Choi": "최승우",
-    "Da Un Jung": "정다운",
-    "Hyun Sung Park": "박현성",
-    "Jeong Yeong Lee": "이정영",
-    "Chang Ho Lee": "이창호",
-    "Doo Ho Choi": "최두호",
-    "Dooho Choi": "최두호",
-    "Chung Yong Park": "박준용",
-    "Dong Hyun Kim": "김동현",
-    "Jung Chan-sung": "정찬성",
-    "Chan Sung Jung": "정찬성"
+    "Roque Conceição":"호키 콘세이상",
+    "Nilson Rojas":"닐손 로하스",
+    "Jon Jones":"존 존스",
+    "Tom Aspinall":"톰 아스피날",
+    "Ciryl Gane":"시릴 간",
+    "Alex Pereira":"알렉스 페레이라",
+    "Magomed Ankalaev":"마고메드 안칼라예프",
+    "Jiri Prochazka":"이리 프로하츠카",
+    "Jiří Procházka":"이리 프로하츠카",
+    "Jan Blachowicz":"얀 블라호비치",
+    "Jamahal Hill":"자마할 힐",
+    "Khalil Rountree Jr.":"칼릴 라운트리 주니어",
+    "Carlos Ulberg":"카를로스 울버그",
+    "Aleksandar Rakic":"알렉산다르 라키치",
+    "Dricus Du Plessis":"드리커스 뒤 플레시",
+    "Khamzat Chimaev":"함자트 치마예프",
+    "Sean Strickland":"션 스트릭랜드",
+    "Israel Adesanya":"이스라엘 아데산야",
+    "Robert Whittaker":"로버트 휘태커",
+    "Nassourdine Imavov":"나수르딘 이마보프",
+    "Caio Borralho":"카이오 보할류",
+    "Brendan Allen":"브렌던 앨런",
+    "Paulo Costa":"파울로 코스타",
+    "Jared Cannonier":"재러드 캐노니어",
+    "Anthony Hernandez":"앤서니 에르난데스",
+    "Reinier de Ridder":"레이니어 더 리더",
+    "Islam Makhachev":"이슬람 마카체프",
+    "Ilia Topuria":"일리아 토푸리아",
+    "Charles Oliveira":"찰스 올리베이라",
+    "Arman Tsarukyan":"아르만 차루키안",
+    "Justin Gaethje":"저스틴 게이치",
+    "Dustin Poirier":"더스틴 포이리에",
+    "Max Holloway":"맥스 할로웨이",
+    "Paddy Pimblett":"패디 핌블렛",
+    "Dan Hooker":"댄 후커",
+    "Beneil Dariush":"베닐 다리우쉬",
+    "Rafael Fiziev":"라파엘 피지예프",
+    "Mateusz Gamrot":"마테우시 감롯",
+    "Michael Chandler":"마이클 챈들러",
+    "Benoit Saint Denis":"브누아 생드니",
+    "Jack Della Maddalena":"잭 델라 마달레나",
+    "Belal Muhammad":"벨랄 무하마드",
+    "Shavkat Rakhmonov":"샤브캇 라흐모노프",
+    "Leon Edwards":"리온 에드워즈",
+    "Kamaru Usman":"카마루 우스만",
+    "Ian Machado Garry":"이안 마차도 개리",
+    "Sean Brady":"션 브래디",
+    "Joaquin Buckley":"호아킨 버클리",
+    "Michael Morales":"마이클 모랄레스",
+    "Carlos Prates":"카를로스 프라테스",
+    "Gabriel Bonfim":"가브리엘 본핌",
+    "Alexander Volkanovski":"알렉산더 볼카노프스키",
+    "Movsar Evloev":"모브사르 에블로예프",
+    "Diego Lopes":"디에고 로페스",
+    "Yair Rodriguez":"야이르 로드리게스",
+    "Brian Ortega":"브라이언 오르테가",
+    "Arnold Allen":"아놀드 앨런",
+    "Josh Emmett":"조쉬 에밋",
+    "Aljamain Sterling":"알저메인 스털링",
+    "Lerone Murphy":"리론 머피",
+    "Jean Silva":"장 실바",
+    "Aaron Pico":"애런 피코",
+    "Leroy Douglas":"리로이 더글러스",
+    "Merab Dvalishvili":"메랍 드발리쉬빌리",
+    "Petr Yan":"페트르 얀",
+    "Sean O'Malley":"션 오말리",
+    "Umar Nurmagomedov":"우마르 누르마고메도프",
+    "Cory Sandhagen":"코리 샌드헤이건",
+    "Marlon Vera":"말론 베라",
+    "Song Yadong":"송 야동",
+    "Deiveson Figueiredo":"데이베손 피게레도",
+    "Mario Bautista":"마리오 바티스타",
+    "Aiemann Zahabi":"아이먼 자하비",
+    "Alexandre Pantoja":"알렉산드레 판토자",
+    "Brandon Moreno":"브랜든 모레노",
+    "Brandon Royval":"브랜든 로이발",
+    "Manel Kape":"마넬 캅",
+    "Kai Kara-France":"카이 카라프랑스",
+    "Tatsuro Taira":"타이라 타츠로",
+    "Joshua Van":"조슈아 밴",
+    "Asu Almabayev":"아수 알마바예프",
+    "Steve Erceg":"스티브 얼섹",
+    "Valentina Shevchenko":"발렌티나 셰브첸코",
+    "Zhang Weili":"장웨일리",
+    "Alexa Grasso":"알렉사 그라소",
+    "Manon Fiorot":"마농 피오로",
+    "Erin Blanchfield":"에린 블랜치필드",
+    "Natalia Silva":"나탈리아 실바",
+    "Rose Namajunas":"로즈 나마유나스",
+    "Tatiana Suarez":"타티아나 수아레스",
+    "Amanda Lemos":"아만다 레모스",
+    "Yan Xiaonan":"옌샤오난",
+    "Mackenzie Dern":"맥켄지 던",
+    "Virna Jandiroba":"비르나 잔디로바",
+    "Kayla Harrison":"케일라 해리슨",
+    "Julianna Pena":"줄리아나 페냐",
+    "Raquel Pennington":"라켈 페닝턴",
+    "Holly Holm":"홀리 홈",
+    "Mayra Bueno Silva":"마이라 부에노 실바",
+    "Park Jun-yong":"박준용",
+    "Jun Yong Park":"박준용",
+    "Junyong Park":"박준용",
+    "Seung Woo Choi":"최승우",
+    "Da Un Jung":"정다운",
+    "Hyun Sung Park":"박현성",
+    "Jeong Yeong Lee":"이정영",
+    "Chang Ho Lee":"이창호",
+    "Doo Ho Choi":"최두호",
+    "Dooho Choi":"최두호",
+    "Chung Yong Park":"박준용",
+    "Dong Hyun Kim":"김동현",
+    "Jung Chan-sung":"정찬성",
+    "Chan Sung Jung":"정찬성"
 }
 
 
 def request(url, headers=None, payload=None, timeout=25):
     req = Request(
         url,
-        data=None if payload is None
-        else json.dumps(payload).encode(),
+        data=None if payload is None else json.dumps(payload).encode(),
         headers={
             "Accept": "application/json",
-            "User-Agent": "UFC-ALERT/2.0",
+            "User-Agent": "UFC-ALERT/3.0",
             **(headers or {})
         },
         method="GET" if payload is None else "POST"
@@ -164,16 +163,11 @@ def request(url, headers=None, payload=None, timeout=25):
             return json.loads(body) if body else None
 
     except HTTPError as exc:
-        detail = exc.read().decode(
-            errors="replace"
-        )[:800]
-
+        detail = exc.read().decode(errors="replace")[:800]
         key = os.environ.get("SUPABASE_SECRET_KEY")
 
         if key:
-            detail = detail.replace(
-                key, "[REDACTED]"
-            )
+            detail = detail.replace(key, "[REDACTED]")
 
         raise RuntimeError(
             f"HTTP {exc.code}: {detail}"
@@ -185,8 +179,7 @@ def norm(name):
         c for c in unicodedata.normalize(
             "NFKD", str(name or "")
         ).casefold()
-        if c.isalnum()
-        and not unicodedata.combining(c)
+        if c.isalnum() and not unicodedata.combining(c)
     )
 
 
@@ -199,12 +192,8 @@ def textval(value):
             (
                 textval(value.get(k))
                 for k in (
-                    "text",
-                    "displayName",
-                    "name",
-                    "shortName",
-                    "displayValue",
-                    "value"
+                    "text", "displayName", "name",
+                    "shortName", "displayValue", "value"
                 )
                 if textval(value.get(k))
             ),
@@ -234,7 +223,6 @@ def athlete_id(c):
 
 def state(obj):
     status = (obj.get("status") or {}).get("type") or {}
-
     name = str(status.get("name", "")).lower()
 
     if "cancel" in name or "postpon" in name:
@@ -245,29 +233,20 @@ def state(obj):
 
 def read_category(bout):
     for key in (
-        "isMainEvent",
-        "mainEvent",
-        "isHeadliner"
+        "isMainEvent", "mainEvent", "isHeadliner"
     ):
         if bout.get(key) is True:
             return "head"
 
-    for key in (
-        "isCoMainEvent",
-        "coMainEvent"
-    ):
+    for key in ("isCoMainEvent", "coMainEvent"):
         if bout.get(key) is True:
             return "co"
 
     fields = [
         bout.get(k)
         for k in (
-            "cardSegment",
-            "cardType",
-            "card",
-            "cardTitle",
-            "notes",
-            "cardName"
+            "cardSegment", "cardType", "card",
+            "cardTitle", "notes", "cardName"
         )
     ]
 
@@ -314,7 +293,6 @@ def record(c):
         recs = [recs]
 
     for rec in recs:
-
         if not isinstance(rec, dict):
             continue
 
@@ -376,9 +354,7 @@ def kg(value):
     value = str(value).strip()
 
     m = re.fullmatch(
-        r"(\d+(?:\.\d+)?)\s*(lbs?|kg)",
-        value,
-        re.I
+        r"(\d+(?:\.\d+)?)\s*(lbs?|kg)", value, re.I
     )
 
     if not m:
@@ -398,9 +374,8 @@ def image(value):
     if isinstance(value, dict):
         value = value.get("href")
 
-    if (
-        isinstance(value, str)
-        and value.startswith("https://a.espncdn.com/")
+    if isinstance(value, str) and value.startswith(
+        "https://a.espncdn.com/"
     ):
         return value
 
@@ -417,7 +392,12 @@ def profile(c, extra, names):
         return ea.get(key) or a.get(key)
 
     flag = field("flag") or {}
-    country = flag.get("alt") if isinstance(flag, dict) else None
+
+    country = (
+        flag.get("alt")
+        if isinstance(flag, dict)
+        else None
+    )
 
     r = record(extra or {}) or record(c)
     pic = image(field("headshot"))
@@ -452,8 +432,7 @@ def fetch_center(event):
 
     try:
         data = request(
-            FIGHTCENTER + eid + "?"
-            + urlencode({
+            FIGHTCENTER + eid + "?" + urlencode({
                 "region": "us",
                 "lang": "en",
                 "contentorigin": "espn"
@@ -461,9 +440,8 @@ def fetch_center(event):
             timeout=12
         )
 
-        if (
-            isinstance(data, dict)
-            and isinstance(data.get("cards"), dict)
+        if isinstance(data, dict) and isinstance(
+            data.get("cards"), dict
         ):
             return eid, data["cards"]
 
@@ -495,12 +473,9 @@ def bout_key(bout):
 
 
 def center_index(cards):
-    by_id = {}
-    by_people = {}
-    main = []
+    by_id, by_people, main = {}, {}, []
 
     for key, card in cards.items():
-
         if not isinstance(card, dict):
             continue
 
@@ -514,7 +489,6 @@ def center_index(cards):
         )
 
         for comp in card.get("competitions") or []:
-
             if not isinstance(comp, dict):
                 continue
 
@@ -555,7 +529,6 @@ def title_match(event_name, people):
         return False
 
     left, right = norm(m[1]), norm(m[2])
-
     candidates = []
 
     for p in people:
@@ -573,10 +546,8 @@ def title_match(event_name, people):
 
     def part_match(fragment, opts):
         return any(
-            x and len(x) >= 3
-            and (
-                fragment == x
-                or fragment.endswith(x)
+            x and len(x) >= 3 and (
+                fragment == x or fragment.endswith(x)
             )
             for x in opts
         )
@@ -617,9 +588,7 @@ def localized_title(title, names, fighters):
     ):
         if len(values) == 1:
             text = re.sub(
-                r"(?<!\w)"
-                + re.escape(alias)
-                + r"(?!\w)",
+                r"(?<!\w)" + re.escape(alias) + r"(?!\w)",
                 next(iter(values)),
                 text,
                 flags=re.I
@@ -633,10 +602,101 @@ def localized_title(title, names, fighters):
     )
 
 
+# 경기 종료 후 승리, 패배, 무승부, 무효 경기 수집
+def fight_result(bout, extra, people):
+
+    if (
+        state(bout) != "finished"
+        and state(extra or {}) != "finished"
+    ):
+        return None
+
+    status_fields = []
+    method = None
+
+    for obj in [extra or {}, bout]:
+        st = obj.get("status") or {}
+        result = st.get("result") or obj.get("result") or {}
+
+        for field in [
+            result,
+            st.get("type"),
+            st.get("detail"),
+            st.get("shortDetail"),
+            obj.get("resultType"),
+            obj.get("method")
+        ]:
+            if field:
+                status_fields.append(field)
+
+        if not method:
+            if isinstance(result, dict):
+                method = textval(
+                    result.get("method")
+                    or result.get("displayName")
+                    or result.get("description")
+                )
+
+            if not method:
+                method = textval(obj.get("method"))
+
+    text = json.dumps(
+        status_fields,
+        ensure_ascii=False
+    ).lower().replace("_", " ").replace("-", " ")
+
+    if re.search(
+        r"\bno\s*contest\b|\bnot\s*contested\b",
+        text
+    ):
+        return {
+            "red": "no_contest",
+            "blue": "no_contest",
+            "method": method
+        }
+
+    if re.search(r"\bdraw\b", text):
+        return {
+            "red": "draw",
+            "blue": "draw",
+            "method": method
+        }
+
+    by_person = {
+        athlete_id(c): c
+        for c in (extra or {}).get("competitors", [])
+    }
+
+    winners = []
+
+    for i, p in enumerate(people):
+        alt = by_person.get(athlete_id(p)) or {}
+
+        if (
+            p.get("winner") is True
+            or alt.get("winner") is True
+        ):
+            winners.append(i)
+
+    if len(winners) == 1:
+        return {
+            "red": "win" if winners[0] == 0 else "loss",
+            "blue": "win" if winners[0] == 1 else "loss",
+            "method": method
+        }
+
+    return {
+        "red": "unknown",
+        "blue": "unknown",
+        "method": method
+    }
+
+
 def convert(events, now, centers=None, overrides=None):
 
     names = {
-        norm(k): v for k, v in NAME_KO.items()
+        norm(k): v
+        for k, v in NAME_KO.items()
     }
 
     names.update({
@@ -645,14 +705,14 @@ def convert(events, now, centers=None, overrides=None):
         if v
     })
 
-    event_rows = {}
-    fight_rows = {}
+    event_rows, fight_rows = {}, {}
 
     for event in events:
-
         title = event.get("name") or event.get("shortName")
 
-        if not title or not str(event.get("id", "")).isdigit():
+        if not title or not str(
+            event.get("id", "")
+        ).isdigit():
             continue
 
         eid = int(event["id"])
@@ -663,18 +723,13 @@ def convert(events, now, centers=None, overrides=None):
         )
 
         venue = event.get("venue") or next(
-            (
-                b.get("venue")
-                for b in bouts
-                if b.get("venue")
-            ),
+            (b.get("venue") for b in bouts if b.get("venue")),
             {}
         )
 
         prepared = []
 
         for position, bout in enumerate(bouts, 1):
-
             people = bout.get("competitors") or []
 
             if (
@@ -702,17 +757,15 @@ def convert(events, now, centers=None, overrides=None):
             }
 
             cat = read_category(bout)
-
-            src = (
-                "espn_explicit"
-                if cat != "unknown"
-                else None
-            )
+            src = "espn_explicit" if cat != "unknown" else None
 
             if cat == "unknown" and ecat != "unknown":
                 cat, src = ecat, "espn_card"
 
-            if title_match(title, people) and cat not in ("head", "co"):
+            if (
+                title_match(title, people)
+                and cat not in ("head", "co")
+            ):
                 cat, src = "head", "event_title"
 
             prof = [
@@ -729,7 +782,8 @@ def convert(events, now, centers=None, overrides=None):
             )
 
         heads = [
-            p for _, _, p, _, cat, _, _ in prepared
+            p
+            for _, _, p, _, cat, _, _ in prepared
             if cat == "head"
         ]
 
@@ -740,16 +794,20 @@ def convert(events, now, centers=None, overrides=None):
 
         if not main_pairs:
             main_pairs = [
-                p for _, _, p, _, cat, _, _ in prepared
+                p
+                for _, _, p, _, cat, _, _ in prepared
                 if cat in ("main", "head", "co")
             ]
 
         if len(main_pairs) < 2 and len(heads) == 1:
             ordered = [
-                p for _, _, p, _, _, _, _ in prepared
+                p
+                for _, _, p, _, _, _, _ in prepared
             ]
 
-            if ordered and heads[0] in (ordered[0], ordered[-1]):
+            if ordered and heads[0] in (
+                ordered[0], ordered[-1]
+            ):
                 main_pairs = ordered
 
         co_pair = None
@@ -767,15 +825,7 @@ def convert(events, now, centers=None, overrides=None):
 
         all_profiles = []
 
-        for (
-            position,
-            bout,
-            pair,
-            extra,
-            cat,
-            src,
-            prof
-        ) in prepared:
+        for position, bout, pair, extra, cat, src, prof in prepared:
 
             if co_pair == pair and cat in ("main", "unknown"):
                 cat, src = "co", "card_order"
@@ -815,53 +865,58 @@ def convert(events, now, centers=None, overrides=None):
 
             fid = int(bout["id"])
 
-            fight_rows[fid] = {
-                "id": fid,
-                "event_id": eid,
-                "red_fighter": prof[0]["name"],
-                "blue_fighter": prof[1]["name"],
-                "red_profile": prof[0],
-                "blue_profile": prof[1],
-                "division": div,
-                "category_source": src,
-                "card_type": CARD[cat],
-                "bout_order": order,
-                "rounds": rounds,
-                "estimated_start_at": bout.get("scheduledStartTime"),
-                "status": state(bout) or STATUS["pre"],
-                "updated_at": now.isoformat()
-            }
+            fight_rows[fid] = dict(
+                id=fid,
+                event_id=eid,
+                red_fighter=prof[0]["name"],
+                blue_fighter=prof[1]["name"],
+                red_profile=prof[0],
+                blue_profile=prof[1],
+                division=div,
+                category_source=src,
+                card_type=CARD[cat],
+                bout_order=order,
+                rounds=rounds,
+                estimated_start_at=bout.get("scheduledStartTime"),
+                status=state(bout) or STATUS["pre"],
+                updated_at=now.isoformat(),
+                fight_result=fight_result(
+                    bout,
+                    extra,
+                    sorted(
+                        bout.get("competitors") or [],
+                        key=lambda p: p.get("order") or 0
+                    )
+                )
+            )
 
-        event_rows[eid] = {
-            "id": eid,
-            "name": title,
-            "name_ko": localized_title(
+        event_rows[eid] = dict(
+            id=eid,
+            name=title,
+            name_ko=localized_title(
                 title, names, all_profiles
             ),
-            "starts_at": (
+            starts_at=(
                 event.get("date")
                 or event.get("startDate")
             ),
-            "venue": (
+            venue=(
                 venue.get("fullName")
                 if isinstance(venue, dict)
                 else None
             ),
-            "status": state(event) or STATUS["pre"]
-        }
+            status=state(event) or STATUS["pre"]
+        )
 
-    return list(event_rows.values()), list(fight_rows.values())
+    return (
+        list(event_rows.values()),
+        list(fight_rows.values())
+    )
 
 
 def main():
 
-    url = (
-        os.environ["SUPABASE_URL"]
-        .strip()
-        .rstrip("/")
-        .removesuffix("/rest/v1")
-    )
-
+    url = os.environ["SUPABASE_URL"].strip().rstrip("/").removesuffix("/rest/v1")
     key = os.environ["SUPABASE_SECRET_KEY"]
 
     if not key.startswith("sb_secret_"):
@@ -872,23 +927,30 @@ def main():
     now = datetime.now(timezone.utc)
 
     dates = (
-        f"{now - timedelta(days=7):%Y%m%d}-"
-        f"{now + timedelta(days=60):%Y%m%d}"
+        f"{now-timedelta(days=7):%Y%m%d}-"
+        f"{now+timedelta(days=60):%Y%m%d}"
     )
 
     data = request(
-        ESPN + "?"
-        + urlencode({
+        ESPN + "?" + urlencode({
             "dates": dates,
             "limit": 100
         })
     )
 
-    if not isinstance(data, dict) or not isinstance(data.get("events"), list):
-        raise RuntimeError("Unexpected ESPN scoreboard response")
+    if not isinstance(data, dict) or not isinstance(
+        data.get("events"), list
+    ):
+        raise RuntimeError(
+            "Unexpected ESPN scoreboard response"
+        )
 
     source = data["events"]
-    headers = {"apikey": key}
+
+    headers = {
+        "apikey": key
+    }
+
     overrides = {}
 
     try:
@@ -927,10 +989,7 @@ def main():
 
     headers.update({
         "Content-Type": "application/json",
-        "Prefer": (
-            "resolution=merge-duplicates,"
-            "return=minimal,missing=default"
-        )
+        "Prefer": "resolution=merge-duplicates,return=minimal,missing=default"
     })
 
     for table, rows in (
@@ -942,7 +1001,7 @@ def main():
             request(
                 f"{url}/rest/v1/{table}?on_conflict=id",
                 headers,
-                rows[i:i + 100]
+                rows[i:i+100]
             )
 
         print(
@@ -962,13 +1021,22 @@ def main():
 
     print(
         "Headliners / co-main:",
-        sum(f["card_type"] == "main_event" for f in fights),
+        sum(
+            f["card_type"] == "main_event"
+            for f in fights
+        ),
         "/",
-        sum(f["card_type"] == "co_main" for f in fights),
+        sum(
+            f["card_type"] == "co_main"
+            for f in fights
+        ),
         flush=True
     )
 
-    print("UFC schedule sync completed", flush=True)
+    print(
+        "UFC schedule sync completed",
+        flush=True
+    )
 
 
 if __name__ == "__main__":
