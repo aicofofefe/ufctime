@@ -3,7 +3,7 @@ name: Update UFC Data
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '2-59/5 * * * *'
 
 permissions:
   contents: read
@@ -15,47 +15,31 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Check API connections
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-        run: |
-          python3 - <<'PY'
-          import os
-          import socket
-
-          expected = "https://lvdedvzjxdxkjixkhpiq.supabase.co"
-          url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
-          failed = False
-
-          if url not in (expected, expected + "/rest/v1"):
-              print("SUPABASE_URL configuration: FAILED")
-              failed = True
-          else:
-              print("SUPABASE_URL configuration: OK")
-
-          for name, host in [
-              ("ESPN", "site.api.espn.com"),
-              ("Supabase", "lvdedvzjxdxkjixkhpiq.supabase.co")
-          ]:
-              try:
-                  socket.getaddrinfo(host, 443)
-                  print(name + " DNS: OK")
-              except OSError:
-                  print(name + " DNS: FAILED")
-                  failed = True
-
-          if failed:
-              raise SystemExit(1)
-          PY
 
       - name: Sync UFC data to Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: python3 scripts/update_ufc.py
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Web Push
+        run: npm install --prefix "$RUNNER_TEMP/ufc-push" --no-package-lock --no-save web-push@3.6.7
+
+      - name: Send imminent fight notifications
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/ufc-push/node_modules"
+          node scripts/send_push.cjs
