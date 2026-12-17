@@ -335,7 +335,7 @@ async function main() {
                 Number.isFinite(previous) &&
                 (
                     when <= previous ||
-                    now - previous < 15 * 60 * 1000
+                    now - previous < 1 * 60 * 1000
                 )
             )
         ) {
