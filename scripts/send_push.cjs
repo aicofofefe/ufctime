@@ -409,6 +409,8 @@ async function main() {
         } catch (err) {
 
             testFailed++;
+const code = Number(err?.statusCode);
+console.log("Test push failed HTTP:", Number.isFinite(code) ? code : "transport error");
 
             if (
                 [404, 410].includes(Number(err?.statusCode))
