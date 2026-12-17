@@ -60,6 +60,14 @@ select{width:100%;background:#fff;border:1px solid var(--border);border-radius:9
 .alarm.on{color:#c71b4d;background:var(--soft)}
 .connection-note{color:var(--muted);font-size:12px;line-height:1.65;margin:0 0 16px}
 @media(max-width:580px){.nav{grid-template-columns:repeat(3,minmax(0,1fr))}.account{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:9px 0 0;padding-top:8px}.account button{margin:0}.fight-action{flex-wrap:wrap}}
+
+.fight-extra{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px}.fight-extra .fight-time{margin-top:0}.timing-control{display:flex;flex-direction:column;gap:4px;min-width:145px;max-width:100%;font-size:11px;color:var(--muted)}
+.timing-control select{padding:8px 10px;font-size:12px;font-weight:700;border-color:#dce3ee;border-radius:8px}
+.fight-time{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;color:var(--muted);font-size:12px;margin-top:12px;line-height:1.55}
+.fight-time strong{color:#1d3a64;font-weight:800}
+.fight-time [data-countdown]{color:#b71e4e;font-weight:800}
+.round-note{color:#7d6337;font-weight:650}
+.result-method{color:var(--muted);font-size:12px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -105,6 +113,8 @@ const ALIASES={main:"main_card",prelim:"prelims",early_prelim:"early_prelims",co
 const COUNTRIES={"United States":"미국","USA":"미국","U.S.":"미국","Brazil":"브라질","Mexico":"멕시코","Russia":"러시아","Russian Federation":"러시아","South Korea":"대한민국","Korea Republic":"대한민국","Republic of Korea":"대한민국","China":"중국","Japan":"일본","Australia":"호주","New Zealand":"뉴질랜드","England":"잉글랜드","United Kingdom":"영국","Scotland":"스코틀랜드","Wales":"웨일스","Ireland":"아일랜드","France":"프랑스","Germany":"독일","Canada":"캐나다","Spain":"스페인","Italy":"이탈리아","Poland":"폴란드","Czech Republic":"체코","Czechia":"체코","Georgia":"조지아","Armenia":"아르메니아","Kazakhstan":"카자흐스탄","Uzbekistan":"우즈베키스탄","Kyrgyzstan":"키르기스스탄","Ukraine":"우크라이나","Argentina":"아르헨티나","Colombia":"콜롬비아","Chile":"칠레","Peru":"페루","Nigeria":"나이지리아","South Africa":"남아프리카공화국","Sweden":"스웨덴","Norway":"노르웨이","Denmark":"덴마크","Netherlands":"네덜란드","Belgium":"벨기에","Finland":"핀란드","Austria":"오스트리아","Portugal":"포르투갈","Romania":"루마니아","Bulgaria":"불가리아","Moldova":"몰도바","Azerbaijan":"아제르바이잔","Israel":"이스라엘","Turkey":"튀르키예","Türkiye":"튀르키예","Bahrain":"바레인","United Arab Emirates":"아랍에미리트","Morocco":"모로코","Cameroon":"카메룬","Democratic Republic of the Congo":"콩고민주공화국","Zimbabwe":"짐바브웨","Ecuador":"에콰도르","El Salvador":"엘살바도르","Venezuela":"베네수엘라","Philippines":"필리핀","Thailand":"태국","Indonesia":"인도네시아","India":"인도","Pakistan":"파키스탄","Afghanistan":"아프가니스탄","Vietnam":"베트남","Myanmar":"미얀마","Mongolia":"몽골"};
 const DIVISIONS={"strawweight":"스트로급","flyweight":"플라이급","bantamweight":"밴텀급","featherweight":"페더급","lightweight":"라이트급","welterweight":"웰터급","middleweight":"미들급","light heavyweight":"라이트헤비급","heavyweight":"헤비급","super heavyweight":"슈퍼헤비급","catch weight":"계약 체중","catchweight":"계약 체중","womens strawweight":"여성 스트로급","womens flyweight":"여성 플라이급","womens bantamweight":"여성 밴텀급","womens featherweight":"여성 페더급","w strawweight":"여성 스트로급","w flyweight":"여성 플라이급","w bantamweight":"여성 밴텀급","w featherweight":"여성 페더급"};
 const VENUES={"UFC Apex":"UFC 에이펙스","UFC APEX":"UFC 에이펙스","T-Mobile Arena":"T-모바일 아레나","Madison Square Garden":"매디슨 스퀘어 가든","Etihad Arena":"에티하드 아레나","O2 Arena":"O2 아레나","The O2":"O2 아레나","Las Vegas":"라스베이거스","Abu Dhabi":"아부다비","London":"런던","New York":"뉴욕","Sydney":"시드니","Toronto":"토론토","Paris":"파리"};
+const TIMINGS=[["previous","직전 경기 종료"],["5","예상 5분 전"],["10","예상 10분 전"],["15","예상 15분 전"],["30","예상 30분 전"]];
+const timingValue=v=>TIMINGS.some(([k])=>k===v)?v:"previous";
 const state={events:[],eventId:null,view:"list",filter:"all",fightId:null,loaded:false,loading:false,error:"",prefs:{},user:null,busy:new Set(),prefsReady:false};
 const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let booting=false,pushBusy=false,swPromise=null;
@@ -228,12 +238,12 @@ async function loadPreferences(){
   if(!state.user)return;
   const currentUser=state.user.id,rows=[];
   for(let offset=0;;offset+=500){
-    const {data,error}=await sb.from("user_alerts").select("fight_id,enabled").eq("user_id",currentUser).order("fight_id").range(offset,offset+499);
+    const {data,error}=await sb.from("user_alerts").select("fight_id,enabled,alert_timing").eq("user_id",currentUser).order("fight_id").range(offset,offset+499);
     if(error)throw error;
     rows.push(...(data||[]));if(!data||data.length<500)break;
   }
   if(state.user?.id!==currentUser)return;
-  state.prefs=Object.fromEntries(rows.map(x=>[String(x.fight_id),{enabled:x.enabled===true}]));
+  state.prefs=Object.fromEntries(rows.map(x=>[String(x.fight_id),{enabled:x.enabled===true,alert_timing:timingValue(x.alert_timing)}]));
   state.prefsReady=true;
 }
 async function login(){
@@ -264,10 +274,25 @@ const idOk=s=>/^\d+$/.test(String(s));
 function labelStatus(v){return ({pre:"예정",scheduled:"예정",in:"진행 중",live:"진행 중",post:"종료",finished:"종료",cancelled:"취소",canceled:"취소",postponed:"연기"})[v]||"확인 중"}
 function statusBadge(v){return '<span class="badge '+(["live","in"].includes(v)?"live":["finished","post"].includes(v)?"done":"")+'">'+esc(labelStatus(v))+'</span>'}
 function group(v){return ALIASES[String(v||"").toLowerCase().replace(/[ -]+/g,"_")]||"unknown"}
-function division(v){if(!v)return "체급 미정";const k=String(v).toLowerCase().replace(/['’]/g,"").replace(/[-_]/g," ").trim();if(DIVISIONS[k])return DIVISIONS[k];for(const [key,value] of Object.entries(DIVISIONS).sort((a,b)=>b[0].length-a[0].length))if(k.startsWith(key+" "))return value;return v}
+function division(v){if(!v)return "체급 미정";const k=String(v).toLowerCase().replace(/['’]/g,"").replace(/[-_]/g," ").replace(/\s+/g," ").replace(/^women\s+/,"womens ").replace(/\s+(bout|division|fight|title)$/,"").trim();if(DIVISIONS[k])return DIVISIONS[k];for(const [key,value] of Object.entries(DIVISIONS).sort((a,b)=>b[0].length-a[0].length))if(k.startsWith(key+" "))return value;return v}
 function stance(v){return ({orthodox:"오소독스",southpaw:"사우스포",switch:"스위치",open:"오픈"})[String(v||"").toLowerCase()]||v||"정보 없음"}
 function date(v){const d=new Date(v);return v&&!isNaN(+d)?new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",year:"numeric",month:"long",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).format(d):"일정 미정"}
-function eventTitle(e){return (e.name_ko||e.name||"대회명 미정").replace(/UFC Fight Night/gi,"UFC 파이트 나이트").replace(/\s+vs\.?\s+/gi," 대 ")}
+function eventTitle(e){
+  const raw=(e.name||e.name_ko||"대회명 미정").replace(/UFC Fight Night/gi,"UFC 파이트 나이트");
+  const m=raw.match(/^(.*?:\s*)?(.+?)\s+vs\.?\s+(.+)$/i);
+  if(!m)return (e.name_ko||raw).replace(/UFC Fight Night/gi,"UFC 파이트 나이트");
+  const norm=s=>String(s||"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+  const aliases=new Map();
+  for(const f of e.fights||[])for(const side of ["red","blue"]){
+    const p=profile(f,side),parts=p.name.split(/\s+/);
+    for(const alias of [p.name,parts.slice(1).join(" "),parts.at(-1)]){
+      if(!alias)continue;
+      const k=norm(alias),a=aliases.get(k)||new Set();a.add(name(p));aliases.set(k,a);
+    }
+  }
+  const translate=v=>aliases.get(norm(v))?.size===1?[...aliases.get(norm(v))][0]:v;
+  return (m[1]||"")+translate(m[2])+" 대 "+translate(m[3]);
+}
 function venue(v){return !v?"장소 미정":Object.entries(VENUES).reduce((s,[a,b])=>s.replaceAll(a,b),v)}
 function record(v){if(!v)return "전적 미제공";const m=String(v).match(/^\s*(\d+)\s*-\s*(\d+)(?:\s*-\s*(\d+))?(.*)$/);if(!m)return String(v);return m[1]+"승 "+m[2]+"패"+(m[3]!==undefined?" "+m[3]+"무":"")+(m[4].trim()?" · "+m[4].trim():"")}
 function country(v){return v?COUNTRIES[v]||v:"정보 없음"}
@@ -285,6 +310,71 @@ function canAlarm(f){
   const e=state.events.find(e=>e.id===f.event_id);
   return ["scheduled","pre"].includes(f.status)&&!["finished","post","canceled","cancelled","postponed"].includes(e?.status);
 }
+function roundsText(f){
+  if(![3,5].includes(Number(f.rounds)))return "라운드 미정";
+  if(f.rounds_source==="espn")return f.rounds+"라운드 (ESPN 명시)";
+  if(f.rounds_source==="estimate")return f.rounds+"라운드 (추정)";
+  return "라운드 미확인";
+}
+function firstFight(f,e){
+  if(!e||!e.fights.length)return false;
+  const order=[...e.fights].sort((a,b)=>Number(a.bout_order)-Number(b.bout_order));
+  if(order.some(x=>!Number.isInteger(Number(x.bout_order))||Number(x.bout_order)<1)||new Set(order.map(x=>Number(x.bout_order))).size!==order.length)return false;
+  const heads=order.filter(x=>group(x.card_type)==="main_event");
+  if(heads.length!==1)return false;
+  if(heads[0]===order[0])return f.id===order.at(-1).id;
+  if(heads[0]===order.at(-1))return f.id===order[0].id;
+  return false;
+}
+function timeInfo(f){
+  const e=state.events.find(x=>x.id===f.event_id);
+  const t=Date.parse(f.estimated_start_at||"");
+  if(Number.isFinite(t))return {time:f.estimated_start_at,label:"예상 시작"};
+  if(firstFight(f,e)&&Number.isFinite(Date.parse(e.starts_at||"")))return {time:e.starts_at,label:"첫 경기 예상 (대회 시작 기준)"};
+  return null;
+}
+function remaining(t,now=Date.now()){
+  const delta=Date.parse(t)-now;
+  if(!Number.isFinite(delta))return "";
+  if(delta<=0)return "예상 시각 경과 · 진행 상황 확인 중";
+  const n=Math.ceil(delta/60000),d=Math.floor(n/1440),h=Math.floor(n%1440/60),m=n%60;
+  return (d?d+"일 ":"")+(h?h+"시간 ":"")+m+"분 남음";
+}
+function timeLine(f){
+  if(!canAlarm(f))return "";
+  const info=timeInfo(f);
+  const note=isEnabled(f)?" · 시간 미정/경과 시 직전 경기 종료 기준":"";
+  if(!info)return '<div class="fight-time">경기 시작 시간 미정'+esc(note)+'</div>';
+  return '<div class="fight-time"><span>'+esc(info.label)+'</span><strong>'+esc(date(info.time))+'</strong><span data-countdown="'+esc(info.time)+'">'+esc(remaining(info.time))+'</span></div>';
+}
+function resultMethod(f){
+  if(!["finished","post"].includes(f.status)||!f.fight_result?.method)return "";
+  const method=String(f.fight_result.method), k=method.toLowerCase().replace(/[_-]/g," ");
+  const label=/unanimous decision/.test(k)?"만장일치 판정":/split decision/.test(k)?"스플릿 판정":/majority decision/.test(k)?"다수결 판정":/technical decision/.test(k)?"테크니컬 판정":/decision/.test(k)?"판정":/submission/.test(k)?"서브미션":/technical knockout|\btko\b/.test(k)?"TKO":/knockout|\bko\b/.test(k)?"KO":/no contest/.test(k)?"무효경기":/draw/.test(k)?"무승부":method;
+  return '<p class="result-method">경기 결과 방식: '+esc(label)+'</p>';
+}
+function fightExtra(f){
+  const disabled=(!state.prefsReady||state.busy.has(f.id))?" disabled":"";
+  const content=timeLine(f)+timingControl(f,disabled);
+  return content?'<div class="fight-extra">'+content+'</div>':"";
+}
+function timingControl(f,disabled){
+  if(!canAlarm(f)||!isEnabled(f))return "";
+  const mode=timingValue(state.prefs[f.id]?.alert_timing);
+  return '<label class="timing-control">알림 시점<select data-timing-id="'+esc(f.id)+'"'+disabled+' aria-label="알림 시점" title="경기당 한번 발송. 시간이 없거나 경과하면 직전 경기 종료 기준으로 대체. 첫 경기의 기본값은 예상 시작 10분 전.">'+TIMINGS.map(([k,l])=>'<option value="'+k+'"'+(mode===k?' selected':'')+'>'+l+'</option>').join("")+'</select></label>';
+}
+async function updateTiming(f,mode){
+  if(!state.user||!state.prefsReady||!isEnabled(f)||!canAlarm(f)||state.busy.has(f.id)||!TIMINGS.some(([k])=>k===mode))return;
+  const uid=state.user.id;
+  state.busy.add(f.id);render();
+  try{
+    const {data,error}=await sb.from("user_alerts").update({alert_timing:mode}).eq("user_id",uid).eq("fight_id",f.id).eq("enabled",true).select("fight_id,alert_timing").maybeSingle();
+    if(error)throw error;if(!data)throw Error("알림 설정을 다시 확인해 주세요.");
+    if(state.user?.id===uid)state.prefs[f.id].alert_timing=timingValue(data.alert_timing);
+    uiMessage("알림 시점을 저장했습니다.");
+  }catch(e){uiMessage("알림 시점 저장 실패: "+e.message,true)}
+  finally{state.busy.delete(f.id);render()}
+}
 function prefButtons(f){
   const disabled=!state.prefsReady||state.busy.has(f.id)?" disabled":"";
   const favor='<button class="bell favorite '+(isFavorite(f)?"on":"")+'" data-action="favorite" data-id="'+esc(f.id)+'" aria-pressed="'+isFavorite(f)+'"'+disabled+'>'+(isFavorite(f)?"★ 관심 해제":"☆ 관심 등록")+'</button>';
@@ -299,7 +389,7 @@ async function updatePreference(f,action){
   try{
     if(action==="alarm"&&!isEnabled(f)){
       try{await connectPush()}catch(e){
-        if(!isFavorite(f)){const {error}=await sb.from("user_alerts").upsert({user_id:currentUser,fight_id:f.id,enabled:false},{onConflict:"user_id,fight_id"});if(error)throw error;state.prefs[f.id]={enabled:false};}
+        if(!isFavorite(f)){const {error}=await sb.from("user_alerts").upsert({user_id:currentUser,fight_id:f.id,enabled:false},{onConflict:"user_id,fight_id"});if(error)throw error;state.prefs[f.id]={enabled:false,alert_timing:"previous"};}
         pushMessage("알림 설정 실패: "+e.message);uiMessage("관심 경기는 저장했지만 알림은 켜지지 않았습니다.",true);return;
       }
     }
@@ -310,9 +400,10 @@ async function updatePreference(f,action){
       uiMessage("관심 경기와 해당 알림 설정을 해제했습니다.");
     }else{
       const enabled=action==="alarm"?!isEnabled(f):false;
-      const {error}=await sb.from("user_alerts").upsert({user_id:currentUser,fight_id:f.id,enabled},{onConflict:"user_id,fight_id"});
+      const alert_timing=timingValue(state.prefs[f.id]?.alert_timing);
+      const {error}=await sb.from("user_alerts").upsert({user_id:currentUser,fight_id:f.id,enabled,alert_timing},{onConflict:"user_id,fight_id"});
       if(error)throw error;
-      if(state.user?.id===currentUser)state.prefs[f.id]={enabled};
+      if(state.user?.id===currentUser)state.prefs[f.id]={enabled,alert_timing};
       uiMessage(enabled?"관심 경기와 알림 설정을 저장했습니다.":action==="alarm"?"알림 설정만 해제했습니다. 관심 경기는 유지됩니다.":"관심 경기를 등록했습니다.");
     }
   }catch(e){uiMessage("설정을 저장하지 못했습니다: "+e.message,true)}
@@ -321,14 +412,14 @@ async function updatePreference(f,action){
 function fightById(id){return state.events.flatMap(e=>e.fights).find(f=>f.id===String(id))}
 function card(f){
   const g=group(f.card_type);
-  return '<article class="fight '+(["main_event","co_main"].includes(g)?"highlight":"")+'"><div class="fight-top"><div><span class="fight-type">'+esc(GROUP_LABEL[g])+'</span> <span class="fight-meta">· '+esc(division(f.division))+' · '+esc(f.rounds)+'라운드</span></div>'+statusBadge(f.status)+'</div><div class="match">'+fighterSmall(profile(f,"red"),f,"red")+'<span class="versus">대</span>'+fighterSmall(profile(f,"blue"),f,"blue",true)+'<div class="fight-action"><button class="detail-btn" data-action="detail" data-id="'+esc(f.id)+'">선수 정보</button>'+prefButtons(f)+'</div></div>'+(f.category_source==="card_order"?'<p class="footnote">코메인 분류: ESPN 카드 편성 순서 기준</p>':'')+'</article>';
+  return '<article class="fight '+(["main_event","co_main"].includes(g)?"highlight":"")+'"><div class="fight-top"><div><span class="fight-type">'+esc(GROUP_LABEL[g])+'</span> <span class="fight-meta">· '+esc(division(f.division))+' · '+esc(roundsText(f))+'</span></div>'+statusBadge(f.status)+'</div><div class="match">'+fighterSmall(profile(f,"red"),f,"red")+'<span class="versus">대</span>'+fighterSmall(profile(f,"blue"),f,"blue",true)+'<div class="fight-action"><button class="detail-btn" data-action="detail" data-id="'+esc(f.id)+'">선수 정보</button>'+prefButtons(f)+'</div></div>'+fightExtra(f)+resultMethod(f)+(f.category_source==="card_order"?'<p class="footnote">코메인 분류: ESPN 카드 편성 순서 기준</p>':'')+'</article>';
 }
 function eventBar(e){if(!e)return "";return '<section class="eventbar"><div>'+statusBadge(e.status)+'<h2 class="eventtitle">'+esc(eventTitle(e))+'</h2><p class="eventmeta">'+esc(date(e.starts_at))+' · '+esc(venue(e.venue))+'</p></div><div class="eventpicker"><label for="event-select">대회 선택</label><select id="event-select">'+state.events.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===e.id?"selected":"")+'>'+esc(eventTitle(x))+' · '+esc(labelStatus(x.status))+'</option>').join("")+'</select></div></section>'}
-function listView(){const e=event();if(!e)return '<div class="empty">'+(state.loading?"경기 정보를 불러오는 중…":state.error?"경기 정보를 불러오지 못했습니다. 최신 일정 확인 버튼을 눌러 다시 시도하세요.":"현재 등록된 대회가 없습니다.")+'</div>';const filters=[["all","전체 대진"],...GROUPS];return eventBar(e)+'<div class="filters" aria-label="경기 유형">'+filters.map(([k,v])=>'<button data-action="filter" data-target="'+k+'" class="'+(state.filter===k?"active":"")+'">'+v+'</button>').join("")+'</div>'+(!e.fights.length?'<div class="empty">등록된 대진표가 아직 없습니다.</div>':GROUPS.filter(([k])=>state.filter==="all"||state.filter===k).map(([k,v])=>{const fights=e.fights.filter(f=>group(f.card_type)===k);if(!fights.length&&state.filter==="all")return "";return '<section class="group"><h2 class="group-title">'+v+' <span class="group-count">'+fights.length+'경기</span></h2>'+(fights.length?fights.map(card).join(""):'<div class="empty">이 유형으로 확인된 경기가 없습니다.</div>')+'</section>'}).join(""))+'<p class="footnote">선수 전적은 ESPN 제공 수치입니다. 미제공 정보 및 확인하지 못한 한국어 선수 이름은 원문이나 미제공으로 표시합니다. 대진표와 실제 경기 순서는 변경될 수 있습니다.</p>'}
+function listView(){const e=event();if(!e)return '<div class="empty">'+(state.loading?"경기 정보를 불러오는 중…":state.error?"경기 정보를 불러오지 못했습니다. 최신 일정 확인 버튼을 눌러 다시 시도하세요.":"현재 등록된 대회가 없습니다.")+'</div>';const filters=[["all","전체 대진"],...GROUPS];return eventBar(e)+'<div class="filters" aria-label="경기 유형">'+filters.map(([k,v])=>'<button data-action="filter" data-target="'+k+'" class="'+(state.filter===k?"active":"")+'">'+v+'</button>').join("")+'</div>'+(!e.fights.length?'<div class="empty">등록된 대진표가 아직 없습니다.</div>':GROUPS.filter(([k])=>state.filter==="all"||state.filter===k).map(([k,v])=>{const fights=e.fights.filter(f=>group(f.card_type)===k);if(!fights.length&&state.filter==="all")return "";return '<section class="group"><h2 class="group-title">'+v+' <span class="group-count">'+fights.length+'경기</span></h2>'+(fights.length?fights.map(card).join(""):'<div class="empty">이 유형으로 확인된 경기가 없습니다.</div>')+'</section>'}).join(""))+'<p class="footnote">선수 전적은 ESPN 제공 수치입니다. 미제공 정보 및 확인하지 못한 한국어 선수 이름은 원문이나 미제공으로 표시합니다. 라운드 추정치는 실제 편성과 다를 수 있습니다. 예상 시작 시간은 ESPN의 개별 경기 시각 또는 첫 경기의 대회 시작 기준이며 실제 경기와 달라질 수 있습니다. 대진표와 실제 경기 순서는 변경될 수 있습니다.</p>'}
 function profileDetail(p,f,side){const rows=[["국적",country(p.country)],["체급",division(p.division||f.division)],["신장",measure(p.height_cm," cm")],["리치",measure(p.reach_cm," cm")],["체중",measure(p.weight_kg," kg")],["스탠스",stance(p.stance)]];return '<article class="profile"><div class="profile-top">'+avatar(p)+'<div><h3 class="fname">'+esc(name(p))+resultBadge(f,side)+'</h3>'+(p.name_ko?'<div class="original">'+esc(p.name)+'</div>':'')+'<p class="record">'+esc(record(p.record))+'</p></div></div><dl class="stats">'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl></article>'}
 function detailView(){
   const f=fightById(state.fightId);if(!f)return listView();
-  return '<div class="detail-head"><button class="secondary" data-action="back">← 경기 목록</button><h2>'+esc(GROUP_LABEL[group(f.card_type)])+' 선수 비교</h2>'+statusBadge(f.status)+'</div><p class="subtitle">'+esc(division(f.division))+' · '+esc(f.rounds)+'라운드</p><div class="comparison">'+profileDetail(profile(f,"red"),f,"red")+profileDetail(profile(f,"blue"),f,"blue")+'</div><div class="fight-action">'+prefButtons(f)+'</div><p class="footnote">전적 및 프로필: ESPN. 경기 결과는 확인된 승리·패배 플래그 또는 명시된 무승부·무효경기만 표시합니다. 체중은 프로필 체중이며 미제공 값은 추정하지 않습니다.</p>';
+  return '<div class="detail-head"><button class="secondary" data-action="back">← 경기 목록</button><h2>'+esc(GROUP_LABEL[group(f.card_type)])+' 선수 비교</h2>'+statusBadge(f.status)+'</div><p class="subtitle">'+esc(division(f.division))+' · '+esc(roundsText(f))+'</p>'+fightExtra(f)+resultMethod(f)+'<div class="comparison">'+profileDetail(profile(f,"red"),f,"red")+profileDetail(profile(f,"blue"),f,"blue")+'</div><div class="fight-action">'+prefButtons(f)+'</div><p class="footnote">전적 및 프로필: ESPN. 경기 결과는 확인된 승리·패배 플래그 또는 명시된 무승부·무효경기만 표시합니다. 체중은 프로필 체중이며 미제공 값은 추정하지 않습니다.</p>';
 }
 function alertsView(){
   const fs=state.events.flatMap(e=>e.fights).filter(isFavorite);
@@ -338,14 +429,14 @@ function alarmsView(){
   const fs=state.events.flatMap(e=>e.fights).filter(isEnabled);
   const upcoming=fs.filter(canAlarm);
   const ended=fs.filter(f=>!canAlarm(f));
-  return '<h2 class="group-title">내 알림</h2><p class="connection-note">알림을 켠 예정 경기만 발송합니다. 시작 시간과 경기 편성 변경, 데이터 갱신 지연 및 기기 설정에 따라 알림이 늦거나 누락될 수 있습니다.</p>'+(state.prefsReady?'<h3 class="group-title">알림 설정 '+upcoming.length+'경기</h3>'+(upcoming.length?upcoming.map(card).join(""):'<div class="empty">알림을 설정한 예정 경기가 없습니다.</div>')+(ended.length?'<h3 class="group-title" style="margin-top:18px">종료 또는 알림 불가 경기</h3>'+ended.map(card).join(""):""):'<div class="empty">개인 설정을 불러오는 중입니다.</div>');
+  return '<h2 class="group-title">내 알림</h2><p class="connection-note">경기당 한 번 발송합니다. 예상 시간이 없거나 지나면 직전 경기 종료 기준으로 대체합니다. 첫 경기의 기본 알림은 예상 시작 10분 전입니다. 데이터 갱신 및 기기 설정에 따라 알림이 늦거나 누락될 수 있습니다.</p>'+(state.prefsReady?'<h3 class="group-title">알림 설정 '+upcoming.length+'경기</h3>'+(upcoming.length?upcoming.map(card).join(""):'<div class="empty">알림을 설정한 예정 경기가 없습니다.</div>')+(ended.length?'<h3 class="group-title" style="margin-top:18px">종료 또는 알림 불가 경기</h3>'+ended.map(card).join(""):""):'<div class="empty">개인 설정을 불러오는 중입니다.</div>');
 }
 function render(){
   document.getElementById("content").innerHTML=({list:listView,alerts:alertsView,alarms:alarmsView,detail:detailView}[state.view]||listView)();
   for(const k of ["list","alerts","alarms"])document.getElementById("nav-"+k).classList.toggle("active",state.view===k||(k==="list"&&state.view==="detail"));
 }
 async function dbRead(table,params){const rows=[];for(let offset=0;;){let u=new URL(SUPABASE_URL+"/rest/v1/"+table);Object.entries({...params,limit:500,offset}).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u,{headers:{apikey:SUPABASE_KEY,Accept:"application/json"},cache:"no-store"});if(!r.ok)throw Error(table+" HTTP "+r.status);const batch=await r.json();if(!Array.isArray(batch))throw Error("응답 형식 오류");rows.push(...batch);if(!batch.length)return rows;offset+=batch.length}}
-async function load(){if(state.loading||!state.user)return;state.loading=true;const status=document.getElementById("status"),btn=document.getElementById("refresh");btn.disabled=true;status.dataset.state="";status.textContent="Supabase 데이터 확인 중…";if(!state.loaded)render();try{const [events,fights]=await Promise.all([dbRead("events",{select:"id,name,name_ko,starts_at,venue,status",order:"starts_at.asc.nullslast,id.asc"}),dbRead("fights",{select:"id,event_id,red_fighter,blue_fighter,card_type,bout_order,rounds,estimated_start_at,status,division,red_profile,blue_profile,category_source,fight_result,updated_at",order:"event_id.asc,bout_order.asc,id.asc"})]);const map=new Map();for(const f of fights){if(!idOk(f.id)||!idOk(f.event_id))continue;f.id=String(f.id);f.event_id=String(f.event_id);if(!map.has(f.event_id))map.set(f.event_id,[]);map.get(f.event_id).push(f)}const priority=e=>["live","in"].includes(e.status)?0:["finished","post","cancelled","canceled"].includes(e.status)||e.starts_at&&Date.parse(e.starts_at)<Date.now()-86400000?2:1;state.events=events.filter(e=>idOk(e.id)).map(e=>({...e,id:String(e.id),fights:map.get(String(e.id))||[]})).filter(e=>e.name_ko||e.fights.length).sort((a,b)=>priority(a)-priority(b)||(priority(a)===2?(Date.parse(b.starts_at)||0)-(Date.parse(a.starts_at)||0):(Date.parse(a.starts_at)||Infinity)-(Date.parse(b.starts_at)||Infinity)));if(!event())state.eventId=state.events[0]?.id||null;if(!state.loaded){const requested=new URLSearchParams(location.search).get("fight");const target=requested&&fightById(requested);if(target){state.eventId=target.event_id;state.fightId=target.id;state.view="detail";state.backView="list";}}if(state.view==="detail"&&!fightById(state.fightId))state.view="list";state.error="";state.loaded=true;status.dataset.state="ok";status.textContent="DB 조회 성공 · 대회 "+state.events.length+"개 / 경기 "+state.events.reduce((n,e)=>n+e.fights.length,0)+"개";render()}catch(e){state.error=String(e.message);status.dataset.state="error";status.textContent="DB 조회 실패 · "+state.error;if(!state.loaded)render()}finally{state.loading=false;btn.disabled=false}}
+async function load(){if(state.loading||!state.user)return;state.loading=true;const status=document.getElementById("status"),btn=document.getElementById("refresh");btn.disabled=true;status.dataset.state="";status.textContent="Supabase 데이터 확인 중…";if(!state.loaded)render();try{const [events,fights]=await Promise.all([dbRead("events",{select:"id,name,name_ko,starts_at,venue,status",order:"starts_at.asc.nullslast,id.asc"}),dbRead("fights",{select:"id,event_id,red_fighter,blue_fighter,card_type,bout_order,rounds,rounds_source,estimated_start_at,status,division,red_profile,blue_profile,category_source,fight_result,updated_at",order:"event_id.asc,bout_order.asc,id.asc"})]);const map=new Map();for(const f of fights){if(!idOk(f.id)||!idOk(f.event_id))continue;f.id=String(f.id);f.event_id=String(f.event_id);if(!map.has(f.event_id))map.set(f.event_id,[]);map.get(f.event_id).push(f)}const priority=e=>["live","in"].includes(e.status)?0:["finished","post","cancelled","canceled"].includes(e.status)||e.starts_at&&Date.parse(e.starts_at)<Date.now()-86400000?2:1;state.events=events.filter(e=>idOk(e.id)).map(e=>({...e,id:String(e.id),fights:map.get(String(e.id))||[]})).filter(e=>e.name_ko||e.fights.length).sort((a,b)=>priority(a)-priority(b)||(priority(a)===2?(Date.parse(b.starts_at)||0)-(Date.parse(a.starts_at)||0):(Date.parse(a.starts_at)||Infinity)-(Date.parse(b.starts_at)||Infinity)));if(!event())state.eventId=state.events[0]?.id||null;if(!state.loaded){const requested=new URLSearchParams(location.search).get("fight");const target=requested&&fightById(requested);if(target){state.eventId=target.event_id;state.fightId=target.id;state.view="detail";state.backView="list";}}if(state.view==="detail"&&!fightById(state.fightId))state.view="list";state.error="";state.loaded=true;status.dataset.state="ok";status.textContent="DB 조회 성공 · 대회 "+state.events.length+"개 / 경기 "+state.events.reduce((n,e)=>n+e.fights.length,0)+"개";render()}catch(e){state.error=String(e.message);status.dataset.state="error";status.textContent="DB 조회 실패 · "+state.error;if(!state.loaded)render()}finally{state.loading=false;btn.disabled=false}}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button[data-action]");if(!b)return;
   const action=b.dataset.action;
@@ -362,9 +453,13 @@ document.addEventListener("click",e=>{
   else if(action==="favorite"||action==="alarm"){const f=fightById(b.dataset.id);if(f)updatePreference(f,action);return}
   render();
 });
-document.addEventListener("change",e=>{if(e.target.id==="event-select"){state.eventId=e.target.value;state.filter="all";state.view="list";render()}});
+document.addEventListener("change",e=>{
+  if(e.target.id==="event-select"){state.eventId=e.target.value;state.filter="all";state.view="list";render();return}
+  if(e.target.dataset.timingId){const f=fightById(e.target.dataset.timingId);if(f)updateTiming(f,e.target.value);}
+});
 render();login();
-setInterval(()=>{if(!document.hidden&&state.user)load()},5*60*1000);
+setInterval(()=>{if(!document.hidden)document.querySelectorAll("[data-countdown]").forEach(el=>{el.textContent=remaining(el.dataset.countdown)})},30000);
+setInterval(()=>{if(!document.hidden&&state.user&&!state.busy.size&&document.activeElement?.tagName!=="SELECT")load()},60000);
 </script>
 </body>
 </html>
