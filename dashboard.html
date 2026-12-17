@@ -310,12 +310,24 @@ function canAlarm(f){
   const e=state.events.find(e=>e.id===f.event_id);
   return ["scheduled","pre"].includes(f.status)&&!["finished","post","canceled","cancelled","postponed"].includes(e?.status);
 }
-function roundsText(f){
-  if(![3,5].includes(Number(f.rounds)))return "라운드 미정";
-  if(f.rounds_source==="espn")return f.rounds+"라운드 (ESPN 명시)";
-  if(f.rounds_source==="estimate")return f.rounds+"라운드 (추정)";
-  return "라운드 미확인";
+function actualRound(value){
+  return typeof value==="number"&&Number.isInteger(value)&&value>=1&&value<=5?value:null;
 }
+function roundsText(f){
+  if(["finished","post"].includes(f.status)){
+    const n=actualRound(f.fight_result?.finish_round);
+    return n!==null?n+"라운드 종료":"종료 라운드 미확인";
+  }
+  if(["live","in"].includes(f.status)){
+    const n=actualRound(f.fight_result?.current_round);
+    return n!==null?n+"라운드 진행 중":"진행 라운드 미확인";
+  }
+  if(![3,5].includes(Number(f.rounds)))return "라운드 미정";
+  if(f.rounds_source==="espn")return f.rounds+"라운드 예정 (ESPN 명시)";
+  if(f.rounds_source==="estimate")return f.rounds+"라운드 예정 (추정)";
+  return "예정 라운드 미확인";
+}
+
 function firstFight(f,e){
   if(!e||!e.fights.length)return false;
   const order=[...e.fights].sort((a,b)=>Number(a.bout_order)-Number(b.bout_order));
@@ -348,11 +360,16 @@ function timeLine(f){
   return '<div class="fight-time"><span>'+esc(info.label)+'</span><strong>'+esc(date(info.time))+'</strong><span data-countdown="'+esc(info.time)+'">'+esc(remaining(info.time))+'</span></div>';
 }
 function resultMethod(f){
-  if(!["finished","post"].includes(f.status)||!f.fight_result?.method)return "";
-  const method=String(f.fight_result.method), k=method.toLowerCase().replace(/[_-]/g," ");
-  const label=/unanimous decision/.test(k)?"만장일치 판정":/split decision/.test(k)?"스플릿 판정":/majority decision/.test(k)?"다수결 판정":/technical decision/.test(k)?"테크니컬 판정":/decision/.test(k)?"판정":/submission/.test(k)?"서브미션":/technical knockout|\btko\b/.test(k)?"TKO":/knockout|\bko\b/.test(k)?"KO":/no contest/.test(k)?"무효경기":/draw/.test(k)?"무승부":method;
-  return '<p class="result-method">경기 결과 방식: '+esc(label)+'</p>';
+  if(!["finished","post"].includes(f.status))return "";
+  const r=f.fight_result||{};
+  const method=String(r.method||""), k=method.toLowerCase().replace(/[_-]/g," ");
+  const label=/unanimous decision/.test(k)?"만장일치 판정":/split decision/.test(k)?"스플릿 판정":/majority decision/.test(k)?"다수결 판정":/technical decision/.test(k)?"테크니컬 판정":/decision/.test(k)?"판정":/submission/.test(k)?"서브미션":/technical knockout|\btko\b/.test(k)?"TKO":/knockout|\bko\b/.test(k)?"KO":/no contest/.test(k)||r.red==="no_contest"?"무효경기":/draw/.test(k)||r.red==="draw"?"무승부":method||"미확인";
+  const n=actualRound(r.finish_round);
+  const m=typeof r.finish_time==="string"?r.finish_time.match(/^([0-5]):([0-5]\d)$/):null;
+  const t=n&&m&&Number(m[1])*60+Number(m[2])<=300?Number(m[1])+"분 "+Number(m[2])+"초":"종료 시간 미확인";
+  return '<p class="result-method">경기 결과: '+esc(label)+' · '+esc(n?n+"라운드":"종료 라운드 미확인")+' · '+esc(t)+'</p>';
 }
+
 function fightExtra(f){
   const disabled=(!state.prefsReady||state.busy.has(f.id))?" disabled":"";
   const content=timeLine(f)+timingControl(f,disabled);
@@ -415,7 +432,7 @@ function card(f){
   return '<article class="fight '+(["main_event","co_main"].includes(g)?"highlight":"")+'"><div class="fight-top"><div><span class="fight-type">'+esc(GROUP_LABEL[g])+'</span> <span class="fight-meta">· '+esc(division(f.division))+' · '+esc(roundsText(f))+'</span></div>'+statusBadge(f.status)+'</div><div class="match">'+fighterSmall(profile(f,"red"),f,"red")+'<span class="versus">대</span>'+fighterSmall(profile(f,"blue"),f,"blue",true)+'<div class="fight-action"><button class="detail-btn" data-action="detail" data-id="'+esc(f.id)+'">선수 정보</button>'+prefButtons(f)+'</div></div>'+fightExtra(f)+resultMethod(f)+(f.category_source==="card_order"?'<p class="footnote">코메인 분류: ESPN 카드 편성 순서 기준</p>':'')+'</article>';
 }
 function eventBar(e){if(!e)return "";return '<section class="eventbar"><div>'+statusBadge(e.status)+'<h2 class="eventtitle">'+esc(eventTitle(e))+'</h2><p class="eventmeta">'+esc(date(e.starts_at))+' · '+esc(venue(e.venue))+'</p></div><div class="eventpicker"><label for="event-select">대회 선택</label><select id="event-select">'+state.events.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===e.id?"selected":"")+'>'+esc(eventTitle(x))+' · '+esc(labelStatus(x.status))+'</option>').join("")+'</select></div></section>'}
-function listView(){const e=event();if(!e)return '<div class="empty">'+(state.loading?"경기 정보를 불러오는 중…":state.error?"경기 정보를 불러오지 못했습니다. 최신 일정 확인 버튼을 눌러 다시 시도하세요.":"현재 등록된 대회가 없습니다.")+'</div>';const filters=[["all","전체 대진"],...GROUPS];return eventBar(e)+'<div class="filters" aria-label="경기 유형">'+filters.map(([k,v])=>'<button data-action="filter" data-target="'+k+'" class="'+(state.filter===k?"active":"")+'">'+v+'</button>').join("")+'</div>'+(!e.fights.length?'<div class="empty">등록된 대진표가 아직 없습니다.</div>':GROUPS.filter(([k])=>state.filter==="all"||state.filter===k).map(([k,v])=>{const fights=e.fights.filter(f=>group(f.card_type)===k);if(!fights.length&&state.filter==="all")return "";return '<section class="group"><h2 class="group-title">'+v+' <span class="group-count">'+fights.length+'경기</span></h2>'+(fights.length?fights.map(card).join(""):'<div class="empty">이 유형으로 확인된 경기가 없습니다.</div>')+'</section>'}).join(""))+'<p class="footnote">선수 전적은 ESPN 제공 수치입니다. 미제공 정보 및 확인하지 못한 한국어 선수 이름은 원문이나 미제공으로 표시합니다. 라운드 추정치는 실제 편성과 다를 수 있습니다. 예상 시작 시간은 ESPN의 개별 경기 시각 또는 첫 경기의 대회 시작 기준이며 실제 경기와 달라질 수 있습니다. 대진표와 실제 경기 순서는 변경될 수 있습니다.</p>'}
+function listView(){const e=event();if(!e)return '<div class="empty">'+(state.loading?"경기 정보를 불러오는 중…":state.error?"경기 정보를 불러오지 못했습니다. 최신 일정 확인 버튼을 눌러 다시 시도하세요.":"현재 등록된 대회가 없습니다.")+'</div>';const filters=[["all","전체 대진"],...GROUPS];return eventBar(e)+'<div class="filters" aria-label="경기 유형">'+filters.map(([k,v])=>'<button data-action="filter" data-target="'+k+'" class="'+(state.filter===k?"active":"")+'">'+v+'</button>').join("")+'</div>'+(!e.fights.length?'<div class="empty">등록된 대진표가 아직 없습니다.</div>':GROUPS.filter(([k])=>state.filter==="all"||state.filter===k).map(([k,v])=>{const fights=e.fights.filter(f=>group(f.card_type)===k);if(!fights.length&&state.filter==="all")return "";return '<section class="group"><h2 class="group-title">'+v+' <span class="group-count">'+fights.length+'경기</span></h2>'+(fights.length?fights.map(card).join(""):'<div class="empty">이 유형으로 확인된 경기가 없습니다.</div>')+'</section>'}).join(""))+'<p class="footnote">선수 전적은 ESPN 제공 수치입니다. 미제공 정보 및 확인하지 못한 한국어 선수 이름은 원문이나 미제공으로 표시합니다. 예정 라운드 추정치는 실제 편성과 다를 수 있습니다. 종료 라운드와 시간은 ESPN이 제공한 경기 결과만 표시합니다. 예상 시작 시간은 ESPN의 개별 경기 시각 또는 첫 경기의 대회 시작 기준이며 실제 경기와 달라질 수 있습니다. 대진표와 실제 경기 순서는 변경될 수 있습니다.</p>'}
 function profileDetail(p,f,side){const rows=[["국적",country(p.country)],["체급",division(p.division||f.division)],["신장",measure(p.height_cm," cm")],["리치",measure(p.reach_cm," cm")],["체중",measure(p.weight_kg," kg")],["스탠스",stance(p.stance)]];return '<article class="profile"><div class="profile-top">'+avatar(p)+'<div><h3 class="fname">'+esc(name(p))+resultBadge(f,side)+'</h3>'+(p.name_ko?'<div class="original">'+esc(p.name)+'</div>':'')+'<p class="record">'+esc(record(p.record))+'</p></div></div><dl class="stats">'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join("")+'</dl></article>'}
 function detailView(){
   const f=fightById(state.fightId);if(!f)return listView();
