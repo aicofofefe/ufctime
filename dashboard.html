@@ -1,1409 +1,1630 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111a30">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="UFC ALERT">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>UFC ALERT | 대시보드</title>
+<title>UFC ALERT | 경기 일정</title>
 
 <style>
-:root {
+:root{
   --navy:#111a30;
-  --pink:#ed275d;
-  --soft:#fff0f5;
-  --text:#1a2235;
-  --muted:#8290a6;
+  --navy2:#1e2b46;
+  --accent:#ed275d;
   --bg:#f5f7fb;
+  --ink:#1a2235;
+  --muted:#66748a;
+  --border:#e2e7f0;
+  --soft:#fff0f5;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:var(--bg);
-  color:var(--text);
-  font-family:"Malgun Gothic",Arial,sans-serif;
+  color:var(--ink);
+  font-family:"Pretendard","Malgun Gothic",Arial,sans-serif;
+  font-size:14px;
 }
+
 button,select{font:inherit}
-button{border:0;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}
-.layout{
-  display:grid;
-  grid-template-columns:230px minmax(0,1fr) 280px;
-  min-height:100vh;
+
+button{
+  cursor:pointer;
+  border:0;
 }
+
+button:disabled{
+  cursor:not-allowed;
+  opacity:.55;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible{
+  outline:3px solid #f685a4;
+  outline-offset:3px;
+}
+
+.layout{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:220px minmax(0,1fr);
+}
+
 .sidebar{
   background:var(--navy);
-  padding:30px 18px;
   color:white;
+  padding:32px 18px;
+  position:sticky;
+  top:0;
+  align-self:start;
+  height:100vh;
 }
-.brand{font-size:23px;font-weight:900}
-.brand span{color:var(--pink)}
-.back-link{
-  display:inline-block;
-  margin:18px 0 10px;
+
+.brand{
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:-.5px;
+}
+
+.brand span{color:var(--accent)}
+
+.back{
   color:#f4b6c9;
-  font-size:12px;
   text-decoration:none;
-  font-weight:bold;
+  display:inline-block;
+  font-size:12px;
+  margin:22px 0 34px;
 }
-.brand-desc{
-  color:#9aa8c0;
-  font-size:11px;
-  margin:8px 0 32px;
+
+.nav{
+  display:grid;
+  gap:8px;
 }
-.side-label{
-  color:#8090ad;
-  font-size:11px;
-  letter-spacing:2px;
-  margin:15px 10px;
-}
-.nav-button{
-  display:block;
-  width:100%;
-  padding:15px;
-  margin-bottom:8px;
-  background:transparent;
-  color:#bdc7d9;
+
+.nav button{
+  padding:14px;
   text-align:left;
-  border-radius:10px;
-  font-size:13px;
+  border-radius:9px;
+  background:none;
+  color:#c6d1e3;
+  font-weight:700;
 }
-.nav-button.active{
+
+.nav button.active{
   background:#2b3650;
   color:white;
-  border-left:4px solid var(--pink);
+  border-left:4px solid var(--accent);
 }
-.sidebar-footer{
-  margin-top:55px;
-  border-top:1px solid #354159;
-  padding-top:20px;
-  color:#aab6cb;
-  font-size:11px;
-  line-height:2;
-}
-.workspace{
-  padding:35px 20px;
-  text-align:center;
-}
-.eyebrow{
-  color:var(--pink);
+
+.side-note{
   font-size:12px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-h1{font-size:30px;line-height:1.4}
-.description{
-  color:var(--muted);
-  font-size:13px;
+  color:#9aa8c0;
   line-height:1.8;
+  border-top:1px solid #354159;
+  padding-top:18px;
+  margin-top:44px;
 }
-.mode-buttons{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:10px;
-  margin:20px 0;
-}
-.mode-buttons button{
-  background:white;
-  color:#61718a;
-  border:1px solid #dee5f0;
-  padding:10px 15px;
-  border-radius:12px;
-  font-size:12px;
-  font-weight:bold;
-}
-.mode-buttons button.active{
-  color:var(--pink);
-  background:var(--soft);
-  border-color:var(--pink);
-}
- .dashboard-view{
+
+.main{
   width:100%;
-  max-width:1000px;
-  margin:28px auto 20px;
-  border:1px solid #e5eaf2;
-  border-radius:18px;
-  background:white;
-  box-shadow:0 8px 28px #111a300c;
+  max-width:1270px;
+  margin:0 auto;
+  padding:34px 38px 65px;
 }
-.screen-content{
-  padding:28px clamp(16px,3vw,36px);
-  text-align:left;
-}
-.app-logo{
-  text-align:center;
-  color:var(--pink);
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:2px;
-  margin:10px 0 25px;
-}
-.screen-title{
-  text-align:center;
-  font-size:24px;
-  font-weight:900;
-  margin:0 0 8px;
-}
-.screen-desc{
-  text-align:center;
-  color:#65738c;
-  font-size:13px;
-  line-height:1.7;
-  margin-bottom:20px;
-}
-.tabs{
-  display:flex;
-  padding:4px;
-  border-radius:12px;
-  background:#f1f3f7;
-  margin-bottom:15px;
-}
-.tab{
-  flex:1;
-  padding:10px;
-  border-radius:9px;
-  color:#8896aa;
-  background:transparent;
-  font-size:11px;
-  font-weight:bold;
-}
-.tab.active{
-  color:white;
-  background:var(--pink);
-}
-.card{
-  width:100%;
-  padding:15px;
-  border-radius:13px;
-  background:#f6f7fb;
-  border:1px solid #e9edf4;
-  text-align:left;
-  color:var(--text);
-  margin-bottom:10px;
-}
-button.card:hover{background:var(--soft)}
-.card-top{
+
+.top{
   display:flex;
   justify-content:space-between;
-  gap:8px;
-  margin-bottom:9px;
+  align-items:start;
+  gap:18px;
+  margin-bottom:30px;
 }
-.tag{
-  color:var(--pink);
-  font-size:10px;
+
+.kicker{
+  color:var(--accent);
+  font-size:11px;
   font-weight:900;
+  letter-spacing:1.8px;
+  margin:0 0 11px;
 }
-.time{color:#8996ab;font-size:10px}
-.fight-name{
-  font-size:16px;
-  font-weight:900;
+
+h1{
+  margin:0;
+  font-size:34px;
+  letter-spacing:-1.3px;
+  line-height:1.25;
+}
+
+h2,h3,p{margin:0}
+
+.subtitle{
+  color:var(--muted);
+  margin-top:9px;
   line-height:1.6;
 }
-.fight-info{
-  color:#65738c;
-  font-size:12px;
-  margin-top:7px;
-  line-height:1.7;
+
+.primary,.secondary{
+  border-radius:10px;
+  padding:11px 15px;
+  font-weight:800;
+  text-align:center;
+  white-space:nowrap;
 }
+
 .primary{
-  width:100%;
-  display:block;
-  padding:13px;
-  margin-top:12px;
-  border-radius:12px;
-  background:var(--pink);
+  background:var(--accent);
   color:white;
-  font-size:12px;
-  font-weight:900;
 }
+
 .secondary{
   background:var(--soft);
-  color:#cb2351;
+  color:#bf204e;
 }
-.section-label{
-  font-size:11px;
-  font-weight:bold;
-  margin:22px 0 12px;
-  text-align:center;
+
+.statusline{
+  margin-bottom:16px;
+  color:var(--muted);
+  font-size:12px;
+  min-height:19px;
+  text-align:right;
 }
-.hint{
-  background:var(--soft);
-  border-radius:10px;
-  padding:13px;
-  color:#65738c;
-  text-align:center;
-  line-height:1.8;
-  font-size:10px;
-  margin:15px 0;
+
+.statusline[data-state=error]{
+  color:#b91c1c;
 }
-.hero{
-  background:linear-gradient(135deg,#1d2b4c,#111a30);
+
+.statusline[data-state=ok]{
+  color:#18794e;
+}
+
+.eventbar{
+  background:white;
+  border:1px solid var(--border);
   border-radius:14px;
-  padding:23px 10px;
-  color:white;
+  padding:20px;
+  margin-bottom:23px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(200px,290px);
+  gap:20px;
+  align-items:center;
+}
+
+.eventtitle{
+  font-size:21px;
+  letter-spacing:-.4px;
+  font-weight:900;
+  margin:6px 0 9px;
+  line-height:1.35;
+}
+
+.eventmeta{
+  color:var(--muted);
+  line-height:1.6;
+  font-size:13px;
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  border-radius:5px;
+  padding:4px 7px;
+  background:#e8edf5;
+  color:#4c5a70;
+  font-size:11px;
+  font-weight:800;
+}
+
+.badge.live{
+  background:#fff0f3;
+  color:#c71b4d;
+}
+
+.badge.done{
+  background:#e7f5ed;
+  color:#217748;
+}
+
+select{
+  width:100%;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:11px;
+  color:var(--ink);
+}
+
+.eventpicker label{
+  display:block;
+  font-size:12px;
+  font-weight:800;
+  margin:0 0 8px;
+  color:var(--muted);
+}
+
+.filters{
+  display:flex;
+  gap:6px;
+  overflow:auto;
+  margin-bottom:22px;
+  padding-bottom:3px;
+}
+
+.filters button{
+  background:white;
+  border:1px solid var(--border);
+  padding:9px 13px;
+  border-radius:9px;
+  white-space:nowrap;
+  color:var(--muted);
+  font-weight:700;
+}
+
+.filters button.active{
+  background:var(--navy);
+  border-color:var(--navy);
+  color:#fff;
+}
+
+.group{
+  margin:0 0 26px;
+}
+
+.group-title{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:17px;
+  font-weight:900;
+  margin:0 0 10px;
+}
+
+.group-title:before{
+  content:"";
+  width:4px;
+  height:17px;
+  background:var(--accent);
+  border-radius:5px;
+}
+
+.group-count{
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+}
+
+.fight{
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px 16px;
+  margin-bottom:9px;
+}
+
+.fight.highlight{
+  border-left:4px solid var(--accent);
+  padding-left:13px;
+}
+
+.fight-top{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+
+.fight-type{
+  font-size:11px;
+  font-weight:900;
+  color:#b91f49;
+}
+
+.fight-meta{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.match{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+}
+
+.fighter{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  min-width:0;
+}
+
+.fighter.right{
+  justify-content:flex-start;
+}
+
+.avatar{
+  width:51px;
+  height:51px;
+  flex:0 0 51px;
+  border-radius:50%;
+  background:#eef1f6;
+  color:#66748a;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  font-size:22px;
+  font-weight:900;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center top;
+}
+
+.fname{
+  font-size:15px;
+  font-weight:900;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
+
+.original,.record{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:3px;
+  overflow-wrap:anywhere;
+}
+
+.record{
+  color:#51637d;
+  font-weight:700;
+}
+
+.versus{
+  font-size:12px;
+  color:#8190a5;
+  font-weight:900;
   text-align:center;
 }
-.hero h3{font-size:15px;margin:15px 0}
-.hero p{font-size:10px;color:#adb8ce}
-.timeline{
+
+.fight-action{
   display:flex;
-  justify-content:space-between;
-  gap:5px;
-  margin:20px 0;
-}
-.step{flex:1;text-align:center}
-.step-dot{
-  width:21px;
-  height:21px;
-  margin:auto;
-  display:grid;
-  place-items:center;
-  border-radius:50%;
-  background:#b8c2d3;
-  color:white;
-  font-size:10px;
-}
-.step.done .step-dot,
-.step.current .step-dot{background:var(--pink)}
-.step.current .step-dot{
-  box-shadow:0 0 0 5px #ffedf3;
-}
-.step-label{
-  color:#8190a5;
-  font-size:9px;
-  line-height:1.7;
-  margin-top:12px;
-}
-.select-card{
-  display:flex;
+  gap:7px;
   align-items:center;
-  gap:12px;
 }
-.select-card.selected{background:var(--soft)}
-.check-circle{
-  width:21px;
-  height:21px;
-  border-radius:50%;
-  border:2px solid #b6c2d4;
-  display:grid;
-  place-items:center;
-  flex-shrink:0;
-  color:white;
-}
-.selected .check-circle{
-  background:var(--pink);
-  border-color:var(--pink);
-}
-.select-info{flex:1}
-.select-info strong{font-size:11px}
-.select-info p{font-size:10px;margin:5px 0}
-.alert-card{
-  background:#f6f7fb;
-  padding:14px;
-  border-radius:12px;
-  margin-bottom:10px;
-}
-.alert-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.alert-name{
+
+.detail-btn,.bell{
+  border-radius:8px;
+  padding:9px 11px;
+  background:#eef1f6;
+  color:#485771;
+  font-weight:800;
   font-size:12px;
-  font-weight:900;
-  margin:9px 0;
+  white-space:nowrap;
 }
-.alert-status{
-  color:var(--pink);
-  font-size:10px;
-  font-weight:bold;
-  margin-top:9px;
-}
-.switch{
-  width:38px;
-  height:22px;
-  border-radius:20px;
-  background:#b5bfd0;
-  position:relative;
-}
-.switch:after{
-  content:"";
-  position:absolute;
-  width:16px;
-  height:16px;
-  left:3px;
-  top:3px;
-  border-radius:50%;
-  background:white;
-}
-.switch.on{background:var(--pink)}
-.switch.on:after{left:19px}
-.bottom-nav{
-  display:flex;
-  justify-content:space-around;
-  min-height:60px;
-  padding:6px;
-  flex-shrink:0;
-  border-top:1px solid #edf0f4;
-}
-.bottom-nav button{
-  flex:1;
-  border-radius:10px;
-  background:white;
-  color:#9ba8bb;
-  font-size:11px;
-}
-.bottom-nav button.active{
-  color:var(--pink);
+
+.bell.on{
   background:var(--soft);
-  font-weight:900;
+  color:#c71b4d;
 }
-.event-select{
-  width:100%;
-  padding:11px;
+
+.empty{
+  padding:30px 18px;
   background:white;
-  border:1px solid #e5eaf2;
-  border-radius:10px;
-  font-size:11px;
-}
-.panel{
-  padding:35px 20px;
-  background:white;
-  border-left:1px solid #e5eaf2;
-}
-.panel h2{font-size:18px}
-.panel-card{
-  border:1px solid #e5eaf2;
-  padding:18px;
-  border-radius:15px;
-  margin:20px 0;
-  font-size:12px;
-}
-.panel-card p{
+  border:1px dashed #cdd5e2;
+  border-radius:12px;
+  text-align:center;
   color:var(--muted);
   line-height:1.8;
 }
-.panel-button{
-  display:block;
-  width:100%;
-  padding:12px;
-  border-radius:10px;
-  background:var(--pink);
-  color:white;
-  font-size:12px;
-  font-weight:bold;
-  margin:8px 0;
-}
-.panel-button.reset{
-  background:#eef1f6;
-  color:#67758c;
-}
-.panel-note{
-  background:#f3f5f9;
-  padding:14px;
-  border-radius:10px;
-  color:#69788f;
-  font-size:11px;
-  line-height:1.8;
-}
-.install-button{
-  display:inline-block;
-  background:var(--pink);
-  color:white;
-  border-radius:12px;
-  padding:13px 22px;
-  font-weight:900;
-  font-size:13px;
-  margin:8px auto;
-}
-.install-guide{
-  position:fixed;
-  inset:0;
-  background:#0e172caa;
-  z-index:100;
+
+.detail-head{
   display:flex;
+  gap:11px;
   align-items:center;
-  justify-content:center;
-  padding:18px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
 }
-.install-guide[hidden]{display:none}
-.install-guide-inner{
-  width:min(100%,430px);
+
+.detail-head h2{
+  font-size:22px;
+}
+
+.detail-head .secondary{
+  font-size:12px;
+}
+
+.comparison{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin:17px 0;
+}
+
+.profile{
+  border:1px solid var(--border);
   background:white;
-  border-radius:20px;
-  padding:25px;
-  box-shadow:0 24px 70px #0004;
+  border-radius:13px;
+  padding:18px;
+  min-width:0;
 }
-.install-guide-inner h2{margin:0 0 15px;font-size:21px}
-.install-guide-inner p{
+
+.profile-top{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin-bottom:18px;
+  min-width:0;
+}
+
+.profile-top .avatar{
+  width:76px;
+  height:76px;
+  flex-basis:76px;
+}
+
+.profile .fname{
+  font-size:19px;
+}
+
+.profile .record{
   font-size:13px;
-  color:#56647b;
-  line-height:1.9;
+  color:#c71b4d;
 }
-.install-guide-inner button{
-  background:var(--pink);
-  color:white;
-  width:100%;
-  padding:12px;
-  border-radius:10px;
-  font-weight:800;
-  margin-top:10px;
+
+.stats{
+  margin:0;
+  display:grid;
+  gap:0;
 }
-[hidden]{display:none!important}
-@media(max-width:1100px){
-  .layout{grid-template-columns:190px 1fr}
-  .panel{grid-column:2}
+
+.stats div{
+  display:grid;
+  grid-template-columns:72px 1fr;
+  gap:10px;
+  padding:11px 0;
+  border-top:1px solid var(--border);
+  font-size:13px;
 }
-@media(max-width:700px){
+
+.stats dt{
+  color:var(--muted);
+}
+
+.stats dd{
+  margin:0;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+
+.footnote{
+  font-size:12px;
+  line-height:1.8;
+  color:var(--muted);
+  margin:16px 0;
+}
+
+.countnote{
+  font-size:12px;
+  color:var(--muted);
+  margin:0 0 11px;
+}
+
+@media(min-width:1250px){
+  .fight{padding:17px 20px}
+  .match{gap:18px}
+  .avatar{
+    width:60px;
+    height:60px;
+    flex-basis:60px;
+  }
+}
+
+@media(max-width:850px){
+  .layout{
+    grid-template-columns:172px minmax(0,1fr);
+  }
+
+  .sidebar{padding:24px 13px}
+
+  .main{padding:25px 18px 40px}
+
+  .match{
+    grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr);
+  }
+
+  .fight-action{
+    grid-column:1/-1;
+    justify-content:flex-end;
+  }
+
+  .eventbar{
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+
+  .top{flex-wrap:wrap}
+
+  .statusline{text-align:left}
+}
+
+@media(max-width:580px){
   .layout{display:block}
-  .sidebar{display:none}
-  .workspace{padding:25px 12px}
-  .panel{border-top:1px solid #e5eaf2}
-  h1{font-size:25px}
+
+  .sidebar{
+    height:auto;
+    position:static;
+    padding:15px 18px 10px;
+  }
+
+  .back{margin:8px 0 14px}
+
+  .side-note{display:none}
+
+  .nav{
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+  }
+
+  .nav button{
+    text-align:center;
+    padding:11px;
+  }
+
+  .main{padding:20px 14px 35px}
+
+  h1{font-size:28px}
+
+  .comparison{gap:8px}
+
+  .profile{padding:11px}
+
+  .profile-top{
+    display:block;
+    margin-bottom:10px;
+  }
+
+  .profile-top .avatar{
+    width:60px;
+    height:60px;
+    margin:0 0 8px;
+  }
+
+  .profile .fname{font-size:15px}
+
+  .stats div{
+    grid-template-columns:1fr;
+    gap:4px;
+  }
+
+  .avatar{
+    width:36px;
+    height:36px;
+    flex-basis:36px;
+  }
+
+  .fname{font-size:13px}
+  .fight{padding:12px}
+  .fighter{gap:6px}
+  .match{gap:5px}
+  .fight-meta{font-size:11px}
 }
 </style>
 </head>
 
 <body>
+
 <div class="layout">
 
 <aside class="sidebar">
-  <div class="brand">UFC <span>ALERT</span></div>
-  <a href="./index.html" class="back-link">
-    ← 소개 페이지로 돌아가기
-  </a>
-  <div class="brand-desc">LIVE FIGHT NOTIFICATION</div>
 
-  <button class="panel-button" onclick="installUFCAlert()">
-    📲 휴대폰에 앱 설치
-  </button>
-
-  <div class="side-label">SERVICE MENU</div>
-  <nav id="sidebarNav"></nav>
-  <div class="sidebar-footer">
-    원하는 경기만, 놓치지 않게<br>
-    UFC 경기 진행 기반 맞춤 알림<br>
-    최신 일정 · 관심 경기 관리
+  <div class="brand">
+    UFC <span>ALERT</span>
   </div>
+
+  <a class="back" href="./index.html">
+    ← 소개 페이지
+  </a>
+
+  <nav class="nav" aria-label="메뉴">
+
+    <button
+      id="nav-list"
+      class="active"
+      data-action="nav"
+      data-target="list">
+      경기 일정
+    </button>
+
+    <button
+      id="nav-alerts"
+      data-action="nav"
+      data-target="alerts">
+      내 관심 경기
+    </button>
+
+  </nav>
+
+  <p class="side-note">
+    실제 UFC 대회 일정과 대진표를 확인하고
+    관심 경기를 저장하세요.
+  </p>
+
 </aside>
 
-<main class="workspace">
-  <div class="eyebrow">UFC ALERT</div>
+<main class="main">
 
-  <h1>
-    경기 시작은 달라도,<br>
-    알림은 정확한 순간에.
-  </h1>
+  <header class="top">
 
-  <p class="description">
-    UFC 대회 일정과 선수 대진표를 확인하고<br>
-    원하는 경기의 알림을 등록하세요.
-  </p>
+    <div>
+      <p class="kicker">UFC ALERT</p>
 
-  <div class="mode-buttons">
-    <button id="demoMode" class="active"
-      onclick="changeMode('demo')">
-      UFC 333
-    </button>
-    <button id="liveMode"
-      onclick="changeMode('live')">
-      최신 UFC 일정
-    </button>
-  </div>
+      <h1>UFC 경기 일정</h1>
 
-  <button class="install-button"
-    onclick="installUFCAlert()">
-    📲 휴대폰에 UFC ALERT 설치 ↓
-  </button>
+      <p class="subtitle">
+        실제 대진표와 선수 정보 · 한국 시간 기준
+      </p>
+    </div>
 
-  <div class="dashboard-view" id="dashboardView"></div>
-
-  <p class="description">
-    실제 경기 종료 자동 감지와 모바일 푸시 알림은
-    아직 연결되지 않았습니다.
-  </p>
-</main>
-
-<aside class="panel">
-  <h2>🥊 UFC 경기 정보</h2>
-  <p class="description">
-    Supabase 경기 일정과 관심 경기의 알림을 관리할 수 있습니다. 알림 설정은 현재 이 브라우저에 저장됩니다.
-  </p>
-
-  <div class="panel-card">
-    <h3>경기 데이터 연결</h3>
-    <p id="updateStatus">최신 일정 확인 중</p>
-    <button class="panel-button" onclick="loadSchedule()">
+    <button
+      class="primary"
+      id="refresh"
+      data-action="refresh">
       최신 UFC 일정 확인
     </button>
-  </div>
 
-  <div class="panel-card" id="fightControl">
-    <h3>경기 진행 상태</h3>
-    <p id="fightStatus">코메인 경기 진행 중</p>
+  </header>
 
-    <button class="panel-button" onclick="endCoMain()">
-      코메인 경기 종료 처리
-    </button>
+  <p
+    class="statusline"
+    id="status"
+    role="status"
+    aria-live="polite">
+    Supabase 데이터 확인 중…
+  </p>
 
-    <button class="panel-button reset"
-      onclick="resetFight()">
-      경기 상태 초기화
-    </button>
-  </div>
+  <div id="content"></div>
 
-  <div class="panel-note">
-    UFC 333의 경기 종료 처리는 화면 안에서
-    경기 알림 동작을 확인하는 기능입니다.<br><br>
-    실제 경기 종료 감지 및 모바일 푸시 발송은
-    별도 시스템 연동이 필요합니다.
-  </div>
-</aside>
+</main>
 
-</div>
-
-<div class="install-guide" id="installGuide" hidden>
-  <div class="install-guide-inner"
-    role="dialog" aria-modal="true"
-    aria-labelledby="installTitle">
-    <h2 id="installTitle">UFC ALERT 설치</h2>
-    <div id="installGuideContent"></div>
-    <button onclick="closeInstallGuide()">확인</button>
-  </div>
 </div>
 
 <script>
 "use strict";
 
-const SUPABASE_URL="https://lvdedvzjxdxkjixkhpiq.supabase.co";
-const SUPABASE_KEY="sb_publishable_ng_EGBtCl-dB-zCydPOpnQ_Kiz6x47-";
+const SUPABASE_URL =
+  "https://lvdedvzjxdxkjixkhpiq.supabase.co";
 
-async function dbRead(table, params){
-  const rows=[];
-  const pageSize=500;
-  for(let offset=0;;){
-    const url=new URL(`${SUPABASE_URL}/rest/v1/${table}`);
-    Object.entries({...params,limit:pageSize,offset}).forEach(([k,v])=>url.searchParams.set(k,v));
-    const response=await fetch(url,{
-      headers:{apikey:SUPABASE_KEY,Accept:"application/json"},
-      cache:"no-store"
-    });
-    if(!response.ok)throw new Error(`${table}: HTTP ${response.status} ${await response.text()}`);
-    const batch=await response.json();
-    if(!Array.isArray(batch))throw new Error("데이터 형식 오류");
-    rows.push(...batch);
-    if(!batch.length)return rows;
-    offset+=batch.length;
-  }
-}
+const SUPABASE_KEY =
+  "sb_publishable_ng_EGBtCl-dB-zCydPOpnQ_Kiz6x47-";
 
-function categoryLabel(value){
-  const raw=String(value||"경기");
-  const k=raw.toLowerCase().trim().replace(/[ -]+/g,"_");
-  return ({early:"초기 예선",early_prelims:"초기 예선",early_prelim:"초기 예선",prelims:"예선 카드",prelim:"예선 카드",preliminary:"예선 카드",main_card:"메인 카드",main:"메인 카드",co_main:"코메인 이벤트",co_main_event:"코메인 이벤트",comain:"코메인 이벤트",main_event:"메인 이벤트"})[k]||raw;
-}
-function statusLabel(value){
-  const raw=String(value||"").toLowerCase().trim();
-  if(["pre","scheduled","upcoming","pending","예정"].includes(raw))return "pre";
-  if(["in","live","in_progress","ongoing","진행 중"].includes(raw))return "in";
-  if(["post","finished","completed","ended","종료"].includes(raw))return "post";
-  return raw;
-}
-
-const ufc333={
-  id:"ufc333",
-  name:"UFC 333",
-  date:"2026-10-25T03:00:00+09:00",
-  venue:"UFC 333",
-  fights:[
-    {
-      id:"early",
-      category:"초기 예선",
-      name:"식니스 vs 초푸로프",
-      division:"초기 예선",
-      rounds:"3R",
-      session:"23:00",
-      status:"post"
-    },
-    {
-      id:"prelim",
-      category:"예선 카드",
-      name:"무르자카노프 vs 레예스",
-      division:"라이트헤비급",
-      rounds:"3R",
-      session:"01:00",
-      status:"post"
-    },
-    {
-      id:"card",
-      category:"메인 카드",
-      name:"애런 피코 vs 케이타",
-      division:"메인 카드",
-      rounds:"3R",
-      session:"03:00",
-      status:"post"
-    },
-    {
-      id:"co",
-      category:"코메인 이벤트",
-      name:"얀 vs 드발리쉬빌리",
-      division:"밴텀급 타이틀",
-      rounds:"5R",
-      session:"03:00 이후",
-      status:"in"
-    },
-    {
-      id:"main",
-      category:"메인 이벤트",
-      name:"볼카노프스키 vs 에블로예프",
-      division:"페더급 타이틀",
-      rounds:"5R",
-      session:"03:00 이후",
-      status:"pre"
-    }
-  ]
-};
-
-const menu=[
-  ["list","경기 목록"],
-  ["detail","경기 상세"],
-  ["select","경기 선택"],
-  ["alerts","내 알림"],
-  ["receive","알림 수신"]
+const GROUPS = [
+  ["main_event","메인 이벤트"],
+  ["co_main","코메인 이벤트"],
+  ["main_card","메인 카드"],
+  ["prelims","예선 카드"],
+  ["early_prelims","초기 예선"],
+  ["unknown","미분류 경기"]
 ];
 
-let mode="demo";
-let liveEvents=[];
-let eventIndex=0;
-let page="list";
-let detailId="main";
-let tab="main";
-let selected=new Set(["co","main"]);
-let enabled={};
-let coEnded=false;
-let notification=null;
-let updatedAt=null;
-let installPrompt=null;
+const GROUP_LABEL = Object.fromEntries(GROUPS);
+
+const ALIASES = {
+  main:"main_card",
+  prelim:"prelims",
+  early_prelim:"early_prelims",
+  co_main_event:"co_main",
+  comain:"co_main",
+  main_event:"main_event",
+  main_card:"main_card",
+  prelims:"prelims",
+  early_prelims:"early_prelims",
+  co_main:"co_main",
+  unknown:"unknown"
+};
+
+const COUNTRIES = {
+  "United States":"미국",
+  "USA":"미국",
+  "U.S.":"미국",
+  "Brazil":"브라질",
+  "Mexico":"멕시코",
+  "Russia":"러시아",
+  "Russian Federation":"러시아",
+  "South Korea":"대한민국",
+  "Korea Republic":"대한민국",
+  "Republic of Korea":"대한민국",
+  "China":"중국",
+  "Japan":"일본",
+  "Australia":"호주",
+  "New Zealand":"뉴질랜드",
+  "England":"잉글랜드",
+  "United Kingdom":"영국",
+  "Scotland":"스코틀랜드",
+  "Wales":"웨일스",
+  "Ireland":"아일랜드",
+  "France":"프랑스",
+  "Germany":"독일",
+  "Canada":"캐나다",
+  "Spain":"스페인",
+  "Italy":"이탈리아",
+  "Poland":"폴란드",
+  "Czech Republic":"체코",
+  "Czechia":"체코",
+  "Georgia":"조지아",
+  "Armenia":"아르메니아",
+  "Kazakhstan":"카자흐스탄",
+  "Uzbekistan":"우즈베키스탄",
+  "Kyrgyzstan":"키르기스스탄",
+  "Ukraine":"우크라이나",
+  "Argentina":"아르헨티나",
+  "Colombia":"콜롬비아",
+  "Chile":"칠레",
+  "Peru":"페루",
+  "Nigeria":"나이지리아",
+  "South Africa":"남아프리카공화국",
+  "Sweden":"스웨덴",
+  "Norway":"노르웨이",
+  "Denmark":"덴마크",
+  "Netherlands":"네덜란드",
+  "Belgium":"벨기에",
+  "Finland":"핀란드",
+  "Austria":"오스트리아",
+  "Portugal":"포르투갈",
+  "Romania":"루마니아",
+  "Bulgaria":"불가리아",
+  "Moldova":"몰도바",
+  "Azerbaijan":"아제르바이잔",
+  "Israel":"이스라엘",
+  "Turkey":"튀르키예",
+  "Türkiye":"튀르키예",
+  "Bahrain":"바레인",
+  "United Arab Emirates":"아랍에미리트",
+  "Morocco":"모로코",
+  "Cameroon":"카메룬",
+  "Democratic Republic of the Congo":"콩고민주공화국",
+  "Zimbabwe":"짐바브웨",
+  "Ecuador":"에콰도르",
+  "El Salvador":"엘살바도르",
+  "Venezuela":"베네수엘라",
+  "Philippines":"필리핀",
+  "Thailand":"태국",
+  "Indonesia":"인도네시아",
+  "India":"인도",
+  "Pakistan":"파키스탄",
+  "Afghanistan":"아프가니스탄",
+  "Vietnam":"베트남",
+  "Myanmar":"미얀마",
+  "Mongolia":"몽골"
+};
+
+const DIVISIONS = {
+  "strawweight":"스트로급",
+  "flyweight":"플라이급",
+  "bantamweight":"밴텀급",
+  "featherweight":"페더급",
+  "lightweight":"라이트급",
+  "welterweight":"웰터급",
+  "middleweight":"미들급",
+  "light heavyweight":"라이트헤비급",
+  "heavyweight":"헤비급",
+  "super heavyweight":"슈퍼헤비급",
+  "catch weight":"계약 체중",
+  "catchweight":"계약 체중",
+  "womens strawweight":"여성 스트로급",
+  "womens flyweight":"여성 플라이급",
+  "womens bantamweight":"여성 밴텀급",
+  "womens featherweight":"여성 페더급",
+  "w strawweight":"여성 스트로급",
+  "w flyweight":"여성 플라이급",
+  "w bantamweight":"여성 밴텀급",
+  "w featherweight":"여성 페더급"
+};
+
+const VENUES = {
+  "UFC Apex":"UFC 에이펙스",
+  "UFC APEX":"UFC 에이펙스",
+  "T-Mobile Arena":"T-모바일 아레나",
+  "Madison Square Garden":"매디슨 스퀘어 가든",
+  "Etihad Arena":"에티하드 아레나",
+  "O2 Arena":"O2 아레나",
+  "The O2":"O2 아레나",
+  "Las Vegas":"라스베이거스",
+  "Abu Dhabi":"아부다비",
+  "London":"런던",
+  "New York":"뉴욕",
+  "Sydney":"시드니",
+  "Toronto":"토론토",
+  "Paris":"파리"
+};
+
+const state = {
+  events:[],
+  eventId:null,
+  view:"list",
+  filter:"all",
+  fightId:null,
+  loaded:false,
+  loading:false,
+  error:"",
+  enabled:{}
+};
 
 try{
-  const stored=JSON.parse(
-    localStorage.getItem("ufcAlertSettings")||"{}"
+  const x = JSON.parse(
+    localStorage.getItem("ufcAlertSettings") || "{}"
   );
-  if(stored&&typeof stored==="object"){
-    enabled=stored;
+
+  if(x && typeof x === "object" && !Array.isArray(x)){
+    state.enabled = x;
   }
-}catch(error){
-  enabled={};
+}catch{}
+
+const esc = s => String(s ?? "").replace(
+  /[&<>"']/g,
+  c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c])
+);
+
+const idOk = s => /^\d+$/.test(String(s));
+
+function labelStatus(v){
+  return ({
+    pre:"예정",
+    scheduled:"예정",
+    in:"진행 중",
+    live:"진행 중",
+    post:"종료",
+    finished:"종료",
+    cancelled:"취소",
+    canceled:"취소",
+    postponed:"연기"
+  })[v] || "확인 중";
 }
 
-function save(){
+function statusBadge(v){
+  return '<span class="badge '+
+    (
+      ["live","in"].includes(v)
+      ? "live"
+      : ["finished","post"].includes(v)
+      ? "done"
+      : ""
+    )+
+    '">'+esc(labelStatus(v))+'</span>';
+}
+
+function group(v){
+  return ALIASES[
+    String(v || "").toLowerCase().replace(/[ -]+/g,"_")
+  ] || "unknown";
+}
+
+function division(v){
+  if(!v)return "체급 미정";
+
+  const k = String(v)
+    .toLowerCase()
+    .replace(/['’]/g,"")
+    .replace(/[-_]/g," ")
+    .trim();
+
+  if(DIVISIONS[k])return DIVISIONS[k];
+
+  for(const [key,value] of Object.entries(DIVISIONS)
+      .sort((a,b)=>b[0].length-a[0].length)){
+
+    if(k.startsWith(key+" "))return value;
+  }
+
+  return v;
+}
+
+function stance(v){
+  return ({
+    orthodox:"오소독스",
+    southpaw:"사우스포",
+    switch:"스위치",
+    open:"오픈"
+  })[String(v||"").toLowerCase()] || v || "정보 없음";
+}
+
+function date(v){
+  const d = new Date(v);
+
+  return v && !isNaN(+d)
+    ? new Intl.DateTimeFormat("ko-KR",{
+        timeZone:"Asia/Seoul",
+        year:"numeric",
+        month:"long",
+        day:"numeric",
+        weekday:"short",
+        hour:"2-digit",
+        minute:"2-digit",
+        hour12:false
+      }).format(d)
+    : "일정 미정";
+}
+
+function eventTitle(e){
+  return (e.name_ko || e.name || "대회명 미정")
+    .replace(/UFC Fight Night/gi,"UFC 파이트 나이트")
+    .replace(/\s+vs\.?\s+/gi," 대 ");
+}
+
+function venue(v){
+  return !v
+    ? "장소 미정"
+    : Object.entries(VENUES)
+        .reduce((s,[a,b])=>s.replaceAll(a,b),v);
+}
+
+function record(v){
+  if(!v)return "전적 미제공";
+
+  const m = String(v).match(
+    /^\s*(\d+)\s*-\s*(\d+)(?:\s*-\s*(\d+))?(.*)$/
+  );
+
+  if(!m)return String(v);
+
+  return m[1]+"승 "+m[2]+"패"+
+    (m[3]!==undefined?" "+m[3]+"무":"")+
+    (m[4].trim()?" · "+m[4].trim():"");
+}
+
+function country(v){
+  return v ? COUNTRIES[v] || v : "정보 없음";
+}
+
+function measure(v,unit){
+  return (
+    v!==null &&
+    v!==undefined &&
+    v!=="" &&
+    Number.isFinite(Number(v))
+  )
+  ? Number(v).toLocaleString("ko-KR",{
+      maximumFractionDigits:1
+    })+unit
+  : "정보 없음";
+}
+
+function profile(f,side){
+  const obj = f[side+"_profile"];
+
+  return {
+    ...(
+      obj &&
+      typeof obj==="object" &&
+      !Array.isArray(obj)
+      ? obj
+      : {}
+    ),
+
+    name:
+      (obj && obj.name)
+      || f[side+"_fighter"]
+      || "선수 미정"
+  };
+}
+
+function name(p){
+  return p.name_ko || p.name;
+}
+
+function secureImage(u){
+  return (
+    typeof u==="string" &&
+    u.startsWith("https://a.espncdn.com/")
+  )
+  ? u : null;
+}
+
+function avatar(p){
+  const u = secureImage(p.image_url);
+
+  return '<div class="avatar" aria-hidden="true">'+
+    (
+      u
+      ? '<img alt="" src="'+esc(u)+
+        '" loading="lazy" onerror="this.parentNode.textContent=\'•\'">'
+      : '•'
+    )+
+    '</div>';
+}
+
+function fighterSmall(p,right=false){
+
+  return '<div class="fighter '+
+    (right?"right":"")+'">'+
+
+    avatar(p)+
+
+    '<div><div class="fname">'+
+    esc(name(p))+
+    '</div>'+
+
+    (
+      p.name_ko
+      ? '<div class="original">'+esc(p.name)+'</div>'
+      : ''
+    )+
+
+    '<div class="record">'+
+    esc(record(p.record))+
+    '</div></div></div>';
+}
+
+function event(){
+  return state.events.find(
+    e=>e.id===state.eventId
+  ) || null;
+}
+
+function key(f){
+  return f.event_id+":"+f.id;
+}
+
+function isEnabled(f){
+  return state.enabled[key(f)]===true;
+}
+
+function setEnabled(f){
+  state.enabled[key(f)] = !isEnabled(f);
+
   try{
     localStorage.setItem(
       "ufcAlertSettings",
-      JSON.stringify(enabled)
+      JSON.stringify(state.enabled)
     );
-  }catch(error){}
+  }catch{}
 }
 
-function esc(value){
-  return String(value??"")
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;")
-    .replace(/'/g,"&#39;");
+function fightById(id){
+  return state.events
+    .flatMap(e=>e.fights)
+    .find(f=>f.id===String(id));
 }
 
-function eventList(){
-  return mode==="demo"?[ufc333]:liveEvents;
+function card(f){
+
+  const g = group(f.card_type);
+
+  return '<article class="fight '+
+    (
+      ["main_event","co_main"].includes(g)
+      ? "highlight" : ""
+    )+
+    '">'+
+
+    '<div class="fight-top"><div>'+
+
+    '<span class="fight-type">'+
+    esc(GROUP_LABEL[g])+'</span> '+
+
+    '<span class="fight-meta">· '+
+    esc(division(f.division))+
+    ' · '+esc(f.rounds)+'라운드</span></div>'+
+
+    statusBadge(f.status)+
+    '</div>'+
+
+    '<div class="match">'+
+
+    fighterSmall(profile(f,"red"))+
+
+    '<span class="versus">대</span>'+
+
+    fighterSmall(profile(f,"blue"),true)+
+
+    '<div class="fight-action">'+
+
+    '<button class="detail-btn" data-action="detail" data-id="'+
+    esc(f.id)+'">선수 정보</button>'+
+
+    '<button class="bell '+
+    (isEnabled(f)?"on":"")+
+    '" data-action="toggle" data-id="'+
+    esc(f.id)+
+    '" aria-pressed="'+isEnabled(f)+'">'+
+
+    (isEnabled(f)?"✓ 관심 등록":"관심 등록")+
+
+    '</button></div></div>'+
+
+    (
+      f.category_source==="card_order"
+      ? '<p class="footnote">코메인 분류: ESPN 메인 카드 편성 순서 기준</p>'
+      : ''
+    )+
+
+    '</article>';
 }
 
-function currentEvent(){
-  return eventList()[eventIndex]||null;
+function eventBar(e){
+
+  if(!e)return "";
+
+  return '<section class="eventbar"><div>'+
+
+    statusBadge(e.status)+
+
+    '<h2 class="eventtitle">'+
+    esc(eventTitle(e))+
+    '</h2>'+
+
+    '<p class="eventmeta">'+
+    esc(date(e.starts_at))+
+    ' · '+esc(venue(e.venue))+
+    '</p></div>'+
+
+    '<div class="eventpicker">'+
+    '<label for="event-select">대회 선택</label>'+
+    '<select id="event-select">'+
+
+    state.events.map(x=>
+      '<option value="'+esc(x.id)+'" '+
+      (x.id===e.id?"selected":"")+
+      '>'+esc(eventTitle(x))+
+      ' · '+esc(labelStatus(x.status))+'</option>'
+    ).join("")+
+
+    '</select></div></section>';
 }
 
-function fights(){
-  return currentEvent()?.fights||[];
-}
+function listView(){
 
-function findFight(id){
-  return fights().find(f=>f.id===id);
-}
+  const e = event();
 
-function settingKey(id){
-  return `${currentEvent()?.id}:${id}`;
-}
-
-function isEnabled(id){
-  return enabled[settingKey(id)]===true;
-}
-
-function formatDate(value){
-  const d=new Date(value);
-
-  if(!value||Number.isNaN(d.getTime())){
-    return "일정 미정";
+  if(!e){
+    return '<div class="empty">'+
+      (
+        state.loading
+        ? "경기 정보를 불러오는 중…"
+        : state.error
+        ? "경기 정보를 불러오지 못했습니다. 최신 일정 확인 버튼을 눌러 다시 시도하세요."
+        : "현재 등록된 대회가 없습니다."
+      )+
+      '</div>';
   }
 
-  return new Intl.DateTimeFormat("ko-KR",{
-    timeZone:"Asia/Seoul",
-    month:"long",
-    day:"numeric",
-    weekday:"short",
-    hour:"2-digit",
-    minute:"2-digit",
-    hour12:false
-  }).format(d);
+  const filters = [
+    ["all","전체 대진"],
+    ...GROUPS
+  ];
+
+  return eventBar(e)+
+
+    '<div class="filters" aria-label="경기 유형">'+
+
+    filters.map(([k,v])=>
+      '<button data-action="filter" data-target="'+k+
+      '" class="'+(state.filter===k?"active":"")+
+      '">'+v+'</button>'
+    ).join("")+
+
+    '</div>'+
+
+    (
+      !e.fights.length
+      ? '<div class="empty">등록된 대진표가 아직 없습니다.</div>'
+
+      : GROUPS.filter(
+          ([k])=>state.filter==="all" || state.filter===k
+        ).map(([k,v])=>{
+
+          const fights = e.fights.filter(
+            f=>group(f.card_type)===k
+          );
+
+          if(!fights.length && state.filter==="all"){
+            return "";
+          }
+
+          return '<section class="group">'+
+
+            '<h2 class="group-title">'+
+            v+' <span class="group-count">'+
+            fights.length+'경기</span></h2>'+
+
+            (
+              fights.length
+              ? fights.map(card).join("")
+              : '<div class="empty">이 유형으로 확인된 경기가 없습니다.</div>'
+            )+
+
+            '</section>';
+
+        }).join("")
+    )+
+
+    '<p class="footnote">선수 전적은 ESPN 제공 수치입니다. 미제공 정보 및 확인하지 못한 한국어 선수 이름은 원문이나 미제공으로 표시합니다. 대진표와 실제 경기 순서는 변경될 수 있습니다.</p>';
 }
 
-function changeMode(next){
-  mode=next;
-  eventIndex=0;
-  detailId=next==="demo"?"main":"";
-  selected.clear();
-  page="list";
-  render();
+function profileDetail(p,f){
+
+  const rows = [
+    ["국적",country(p.country)],
+    ["체급",division(p.division||f.division)],
+    ["신장",measure(p.height_cm," cm")],
+    ["리치",measure(p.reach_cm," cm")],
+    ["체중",measure(p.weight_kg," kg")],
+    ["스탠스",stance(p.stance)]
+  ];
+
+  return '<article class="profile">'+
+
+    '<div class="profile-top">'+
+
+    avatar(p)+
+
+    '<div><h3 class="fname">'+
+    esc(name(p))+'</h3>'+
+
+    (
+      p.name_ko
+      ? '<div class="original">'+esc(p.name)+'</div>'
+      : ''
+    )+
+
+    '<p class="record">'+
+    esc(record(p.record))+
+    '</p></div></div>'+
+
+    '<dl class="stats">'+
+
+    rows.map(([k,v])=>
+      '<div><dt>'+k+'</dt><dd>'+
+      esc(v)+'</dd></div>'
+    ).join("")+
+
+    '</dl></article>';
 }
 
-function navigate(target){
-  page=target;
-  render();
+function detailView(){
+
+  const f = fightById(state.fightId);
+
+  if(!f)return listView();
+
+  return '<div class="detail-head">'+
+
+    '<button class="secondary" data-action="back">'+
+    '← 경기 목록</button>'+
+
+    '<h2>'+esc(GROUP_LABEL[group(f.card_type)])+
+    ' 선수 비교</h2>'+
+
+    statusBadge(f.status)+
+
+    '</div>'+
+
+    '<p class="subtitle">'+
+    esc(division(f.division))+
+    ' · '+esc(f.rounds)+'라운드</p>'+
+
+    '<div class="comparison">'+
+
+    profileDetail(profile(f,"red"),f)+
+    profileDetail(profile(f,"blue"),f)+
+
+    '</div>'+
+
+    '<button class="primary" data-action="toggle" data-id="'+
+    esc(f.id)+'">'+
+
+    (isEnabled(f)?"관심 경기 해제":"관심 경기 등록")+
+
+    '</button>'+
+
+    '<p class="footnote">전적 및 프로필: ESPN. 체중은 공급자가 제공한 프로필 체중이며 실시간 계체 결과가 아닙니다. 미제공 값은 추정하지 않습니다.</p>';
 }
 
-function changeEvent(index){
-  if(!eventList()[index])return;
+function alertsView(){
 
-  eventIndex=index;
-  detailId=fights()[0]?.id||"";
-  selected.clear();
-  page="list";
-  render();
-}
+  const fs = state.events
+    .flatMap(e=>e.fights)
+    .filter(isEnabled);
 
-function openDetail(id){
-  if(!findFight(id))return;
-  detailId=id;
-  page="detail";
-  render();
-}
+  return '<h2 class="group-title">내 관심 경기</h2>'+
 
-function nextFight(){
-  const all=fights();
-  const index=all.findIndex(f=>f.id===detailId);
+    '<p class="countnote">'+
+    fs.length+
+    '경기 · 이 브라우저에만 저장됩니다. 실제 푸시 알림은 연결되지 않았습니다.</p>'+
 
-  if(index>=0&&index<all.length-1){
-    detailId=all[index+1].id;
-    render();
-    return;
-  }
-
-  for(let i=eventIndex+1;i<eventList().length;i++){
-    if(eventList()[i].fights.length){
-      eventIndex=i;
-      detailId=fights()[0].id;
-      page="detail";
-      render();
-      return;
-    }
-  }
-
-  alert("마지막 경기입니다.");
-}
-
-function previousFight(){
-  const index=fights().findIndex(f=>f.id===detailId);
-
-  if(index>0){
-    detailId=fights()[index-1].id;
-    render();
-    return;
-  }
-
-  alert("첫 번째 경기입니다.");
-}
-
-function toggleSelected(id){
-  if(selected.has(id)){
-    selected.delete(id);
-  }else{
-    selected.add(id);
-  }
-  render();
-}
-
-function registerSelected(){
-  selected.forEach(id=>{
-    enabled[settingKey(id)]=true;
-  });
-  save();
-  navigate("alerts");
-}
-
-function toggleAlert(id){
-  enabled[settingKey(id)]=!isEnabled(id);
-  save();
-  render();
-}
-
-function endCoMain(){
-  if(mode!=="demo"||coEnded)return;
-
-  coEnded=true;
-
-  if(isEnabled("main")){
-    notification={
-      id:"main",
-      name:"볼카노프스키 vs 에블로예프",
-      at:new Date().toISOString()
-    };
-    page="receive";
-  }else{
-    alert("메인 이벤트 알림이 꺼져 있습니다.");
-  }
-
-  render();
-}
-
-function resetFight(){
-  coEnded=false;
-  notification=null;
-  page="list";
-  render();
-}
-
-function screen(title,subtitle,content){
-  return `
-<div class="screen-content">
-      <div class="app-logo">UFC ALERT</div>
-      <h2 class="screen-title">${esc(title)}</h2>
-      <div class="screen-desc">${esc(subtitle)}</div>
-      ${content}
-    </div>
-
-    <div class="bottom-nav">
-      <button
-        class="${page==="list"||page==="detail"?"active":""}"
-        onclick="navigate('list')">
-        ● 경기
-      </button>
-
-      <button
-        class="${page==="alerts"?"active":""}"
-        onclick="navigate('alerts')">
-        ◉ 내 알림
-      </button>
-
-      <button
-        class="${page==="receive"?"active":""}"
-        onclick="navigate('receive')">
-        ▣ 수신
-      </button>
-    </div>
-  `;
-}
-
-function fightCard(f){
-  return `
-    <button class="card"
-      onclick="openDetail('${esc(f.id)}')">
-      <div class="card-top">
-        <span class="tag">${esc(f.category)}</span>
-        <span class="time">${esc(f.session||"시간 미정")}</span>
-      </div>
-
-      <div class="fight-name">${esc(f.name)}</div>
-
-      <div class="fight-info">
-        ${esc(f.division)} · ${esc(f.rounds)} · 상세 보기
-      </div>
-    </button>
-  `;
-}
-
-function listScreen(){
-  const event=currentEvent();
-
-  if(!event){
-    return screen(
-      "UFC 최신 일정",
-      "대회 정보 확인",
-      `
-        <div class="hint">
-          Supabase에서 조회된 대회가 없습니다. 데이터 등록 및 조회 권한을 확인해주세요.
-        </div>
-        <button class="primary" onclick="loadSchedule()">
-          최신 일정 확인
-        </button>
-      `
+    (
+      fs.length
+      ? fs.map(card).join("")
+      : '<div class="empty">등록된 관심 경기가 없습니다. 경기 일정에서 관심 등록을 눌러 주세요.</div>'
     );
-  }
-
-  const main=fights().filter(f=>
-    f.category==="메인 이벤트"||
-    f.category==="코메인 이벤트"
-  );
-
-  const shown=tab==="main"
-    ?main.length?main:fights()
-    :fights();
-
-  let content=`
-    <div class="hint">
-      ${esc(formatDate(event.date))}<br>
-      ${esc(event.venue||"장소 미정")}
-    </div>
-
-    <div class="tabs">
-      <button class="tab ${tab==="main"?"active":""}"
-        onclick="tab='main';render()">
-        메인 경기
-      </button>
-
-      <button class="tab ${tab==="all"?"active":""}"
-        onclick="tab='all';render()">
-        전체 대진
-      </button>
-    </div>
-
-    ${shown.map(fightCard).join("")}
-  `;
-
-  if(eventList().length>1){
-    content+=`
-      <div class="section-label">대회 선택</div>
-
-      <select class="event-select"
-        onchange="changeEvent(Number(this.value))">
-        ${eventList().map((e,i)=>`
-          <option value="${i}"
-            ${i===eventIndex?"selected":""}>
-            ${esc(e.name)}
-          </option>
-        `).join("")}
-      </select>
-    `;
-  }
-
-  const next=eventList()[eventIndex+1];
-
-  if(next){
-    content+=`
-      <div class="section-label">다음 대회</div>
-
-      <button class="card"
-        onclick="changeEvent(${eventIndex+1})">
-        <div class="fight-name">${esc(next.name)}</div>
-        <div class="fight-info">${esc(formatDate(next.date))}</div>
-      </button>
-    `;
-  }
-
-  content+=`
-    <button class="primary secondary"
-      onclick="openDetail('${esc(fights()[0]?.id||"")}')">
-      첫 경기부터 확인하기 →
-    </button>
-
-    <button class="primary secondary"
-      onclick="navigate('select')">
-      알림 받을 경기 선택하기
-    </button>
-
-    <div class="hint">
-      경기 시작 시각은 앞선 경기의
-      진행 상황에 따라 달라질 수 있습니다.
-    </div>
-  `;
-
-  return screen(
-    event.name,
-    "대회 일정 및 선수 대진표",
-    content
-  );
-}
-
-function detailScreen(){
-  const f=findFight(detailId)||fights()[0];
-
-  if(!f){
-    return screen(
-      "경기 상세",
-      "경기 선택",
-      `<div class="hint">경기를 선택해주세요.</div>`
-    );
-  }
-
-  const timeline=mode==="demo"?`
-    <div class="section-label">경기 진행 단계</div>
-
-    <div class="timeline">
-      ${[
-        ["초기 예선","종료","done"],
-        ["예선","종료","done"],
-        ["코메인",coEnded?"종료":"진행 중",
-          coEnded?"done":"current"],
-        ["메인",coEnded?"시작 임박":"대기",
-          coEnded?"current":""]
-      ].map(([name,status,cls])=>`
-        <div class="step ${cls}">
-          <div class="step-dot">
-            ${cls==="done"?"✓":"●"}
-          </div>
-          <div class="step-label">
-            ${name}<br>${status}
-          </div>
-        </div>
-      `).join("")}
-    </div>
-  `:`
-    <div class="hint">
-      경기 상태:
-      ${esc({
-        pre:"예정",
-        in:"진행 중",
-        post:"종료"
-      }[f.status]||"확인 중")}
-    </div>
-  `;
-
-  return screen(
-    "경기 상세 및 알림 설정",
-    currentEvent().name,
-    `
-      <div class="hero">
-        <span class="tag">
-          ${esc(f.category)} · ${esc(f.rounds)}
-        </span>
-
-        <h3>${esc(f.name)}</h3>
-
-        <p>
-          ${esc(f.division||"체급 미정")}
-          · ${esc(f.session||"시간 미정")}
-        </p>
-      </div>
-
-      ${timeline}
-
-      <div class="hint">
-        관심 경기의 알림을 설정하고 관리하세요.
-      </div>
-
-      <button class="primary"
-        onclick="toggleAlert('${esc(f.id)}')">
-        ${isEnabled(f.id)?"✓ 알림 끄기":"이 경기 알림 켜기"}
-      </button>
-
-      <button class="primary secondary"
-        onclick="previousFight()">
-        ← 이전 경기
-      </button>
-
-      <button class="primary secondary"
-        onclick="nextFight()">
-        다음 경기 이동 →
-      </button>
-    `
-  );
-}
-
-function selectScreen(){
-  const event=currentEvent();
-
-  if(!event){
-    return screen(
-      "경기 선택",
-      "",
-      `<div class="hint">대회 정보가 없습니다.</div>`
-    );
-  }
-
-  let content=fights().map(f=>`
-    <button
-      class="card select-card ${selected.has(f.id)?"selected":""}"
-      onclick="toggleSelected('${esc(f.id)}')">
-
-      <span class="check-circle">
-        ${selected.has(f.id)?"✓":""}
-      </span>
-
-      <span class="select-info">
-        <strong>${esc(f.category)} · ${esc(f.rounds)}</strong>
-        <p>${esc(f.name)}</p>
-      </span>
-
-      <span class="time">
-        ${esc(f.session||"시간 변동")}
-      </span>
-    </button>
-  `).join("");
-
-  content+=`
-    <button class="primary"
-      onclick="registerSelected()"
-      ${selected.size===0?"disabled":""}>
-      선택한 ${selected.size}경기 알림 켜기
-    </button>
-
-    <div class="hint">
-      초기 예선부터 메인 이벤트까지
-      원하는 경기를 선택하세요.
-    </div>
-  `;
-
-  return screen(
-    "경기별 알림 선택",
-    event.name,
-    content
-  );
-}
-
-function alertsScreen(){
-  const all=fights();
-  const count=all.filter(f=>isEnabled(f.id)).length;
-
-  let content=all.map(f=>`
-    <div class="alert-card">
-      <div class="alert-top">
-        <span class="tag">${esc(f.category)}</span>
-
-        <button
-          class="switch ${isEnabled(f.id)?"on":""}"
-          aria-label="${esc(f.name)} 알림 변경"
-          aria-pressed="${isEnabled(f.id)}"
-          onclick="toggleAlert('${esc(f.id)}')">
-        </button>
-      </div>
-
-      <div class="alert-name">${esc(f.name)}</div>
-
-      <div class="fight-info">
-        ${esc(f.division)} · ${esc(f.rounds)}
-      </div>
-
-      <div class="alert-status">
-        ${isEnabled(f.id)?"알림 설정됨":"알림 꺼짐"}
-      </div>
-    </div>
-  `).join("");
-
-  content+=`
-    <button class="primary secondary"
-      onclick="navigate('select')">
-      경기 알림 추가하기
-    </button>
-  `;
-
-  return screen(
-    "내 알림 관리",
-    `켜진 알림 ${count}개 · 경기별 ON/OFF`,
-    content
-  );
-}
-
-function receiveScreen(){
-  if(!notification){
-    return screen(
-      "알림 수신",
-      "경기 시작 알림",
-      `
-        <div class="hint">
-          아직 수신된 알림이 없습니다.
-        </div>
-        ${mode==="demo"?`
-          <button class="primary"
-            onclick="endCoMain()">
-            코메인 경기 종료 처리
-          </button>
-        `:""}
-      `
-    );
-  }
-
-  const date=new Date(notification.at);
-  return screen("알림 수신", "경기 시작 알림", `
-    <div class="alert-card">
-      <div class="alert-top"><span class="tag">UFC ALERT · 메인 이벤트 시작 임박</span>
-      <span class="time">${esc(date.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false}))}</span></div>
-      <div class="alert-name">${esc(notification.name)}</div>
-      <p class="fight-info">직전 경기 종료가 확인되었습니다.</p>
-      <button class="primary" onclick="openDetail('main')">경기 상세 보기</button>
-      <button class="primary secondary" onclick="navigate('alerts')">내 알림으로 돌아가기</button>
-    </div>
-  `);
 }
 
 function render(){
-  document.getElementById("sidebarNav").innerHTML=
-    menu.map(([id,label])=>`
-      <button
-        class="nav-button ${page===id?"active":""}"
-        onclick="navigate('${id}')">
-        ${label}
-      </button>
-    `).join("");
 
-  const pages={
-    list:listScreen,
-    detail:detailScreen,
-    select:selectScreen,
-    alerts:alertsScreen,
-    receive:receiveScreen
-  };
+  document.getElementById("content").innerHTML = (
+    {
+      list:listView,
+      alerts:alertsView,
+      detail:detailView
+    }[state.view] || listView
+  )();
 
-  document.getElementById("dashboardView").innerHTML=
-    (pages[page]||listScreen)();
+  for(const k of ["list","alerts"]){
 
-  document.getElementById("demoMode").classList.toggle(
-    "active",mode==="demo"
-  );
-
-  document.getElementById("liveMode").classList.toggle(
-    "active",mode==="live"
-  );
-
-  document.getElementById("fightControl").hidden=
-    mode!=="demo";
-
-  document.getElementById("fightStatus").textContent=
-    coEnded
-      ?"코메인 경기 종료"
-      :"코메인 경기 진행 중";
+    document.getElementById("nav-"+k)
+      .classList.toggle(
+        "active",
+        state.view===k ||
+        (k==="list" && state.view==="detail")
+      );
+  }
 }
 
-let scheduleLoading=false;
-async function loadSchedule(){
-  if(scheduleLoading)return;
-  scheduleLoading=true;
-  const status=document.getElementById("updateStatus");
-  status.textContent="Supabase 데이터베이스 연결 중...";
+async function dbRead(table,params){
+
+  const rows = [];
+
+  for(let offset=0;;){
+
+    let u = new URL(
+      SUPABASE_URL+"/rest/v1/"+table
+    );
+
+    Object.entries({
+      ...params,
+      limit:500,
+      offset
+    }).forEach(
+      ([k,v])=>u.searchParams.set(k,v)
+    );
+
+    const r = await fetch(u,{
+      headers:{
+        apikey:SUPABASE_KEY,
+        Accept:"application/json"
+      },
+      cache:"no-store"
+    });
+
+    if(!r.ok){
+      throw Error(table+" HTTP "+r.status);
+    }
+
+    const batch = await r.json();
+
+    if(!Array.isArray(batch)){
+      throw Error("응답 형식 오류");
+    }
+
+    rows.push(...batch);
+
+    if(!batch.length)return rows;
+
+    offset += batch.length;
+  }
+}
+
+async function load(){
+
+  if(state.loading)return;
+
+  state.loading = true;
+
+  const status = document.getElementById("status");
+  const btn = document.getElementById("refresh");
+
+  btn.disabled = true;
+
+  status.dataset.state = "";
+  status.textContent = "Supabase 데이터 확인 중…";
+
+  if(!state.loaded)render();
+
   try{
-    const [events, bouts]=await Promise.all([
-      dbRead("events",{select:"id,name,starts_at,venue,status",order:"starts_at.asc.nullslast,id.asc"}),
-      dbRead("fights",{select:"id,event_id,red_fighter,blue_fighter,card_type,bout_order,rounds,estimated_start_at,status",order:"event_id.asc,bout_order.asc,id.asc"})
+
+    const [events,fights] = await Promise.all([
+
+      dbRead("events",{
+        select:"id,name,name_ko,starts_at,venue,status",
+        order:"starts_at.asc.nullslast,id.asc"
+      }),
+
+      dbRead("fights",{
+        select:"id,event_id,red_fighter,blue_fighter,card_type,bout_order,rounds,estimated_start_at,status,division,red_profile,blue_profile,category_source,updated_at",
+        order:"event_id.asc,bout_order.asc,id.asc"
+      })
+
     ]);
-    const previousId=currentEvent()?.id;
-    const byEvent=new Map();
-    for(const f of bouts){
-      const id=String(f.event_id);
-      if(!byEvent.has(id))byEvent.set(id,[]);
-      byEvent.get(id).push({
-        id:String(f.id),name:`${f.red_fighter} vs ${f.blue_fighter}`,
-        category:categoryLabel(f.card_type),division:"체급 정보 없음",
-        rounds:`${f.rounds}R`,session:f.estimated_start_at?formatDate(f.estimated_start_at):"시간 미정",
-        status:statusLabel(f.status)
-      });
+
+    const map = new Map();
+
+    for(const f of fights){
+
+      if(!idOk(f.id) || !idOk(f.event_id)){
+        continue;
+      }
+
+      f.id = String(f.id);
+      f.event_id = String(f.event_id);
+
+      if(!map.has(f.event_id)){
+        map.set(f.event_id,[]);
+      }
+
+      map.get(f.event_id).push(f);
     }
-    liveEvents=events.map(e=>({id:String(e.id),name:e.name,date:e.starts_at,venue:e.venue,status:statusLabel(e.status),fights:byEvent.get(String(e.id))||[]}));
-    // 예정 및 진행 중 대회를 우선 표시하되, 저장된 과거 대회도 조회 가능하게 유지합니다.
-    const recent=e=>e.status!=="post"&&(!e.date||Date.parse(e.date)>=Date.now()-86400000);
-    liveEvents.sort((a,b)=>Number(recent(b))-Number(recent(a))||(Date.parse(a.date)||Infinity)-(Date.parse(b.date)||Infinity));
-    updatedAt=new Date().toISOString();
-    status.textContent=`Supabase 조회 성공 · 대회 ${events.length}개 / 경기 ${bouts.length}개`+(events.length?"":" · 등록 데이터 또는 조회 권한 확인 필요");
-    if(mode==="live"){
-      const index=liveEvents.findIndex(e=>e.id===previousId);
-      eventIndex=index>=0?index:0;
-      if(!findFight(detailId))detailId=fights()[0]?.id||"";
-      render();
+
+    const priority = e =>
+      ["live","in"].includes(e.status)
+      ? 0
+
+      : ["finished","post","cancelled","canceled"].includes(e.status)
+        || (
+          e.starts_at &&
+          Date.parse(e.starts_at)<Date.now()-86400000
+        )
+      ? 2
+      : 1;
+
+    state.events = events
+
+      .filter(e=>idOk(e.id))
+
+      .map(e=>({
+        ...e,
+        id:String(e.id),
+        fights:map.get(String(e.id))||[]
+      }))
+
+      .filter(e=>e.name_ko || e.fights.length)
+
+      .sort((a,b)=>
+        priority(a)-priority(b)
+        ||
+        (
+          priority(a)===2
+          ? (Date.parse(b.starts_at)||0)-(Date.parse(a.starts_at)||0)
+          : (Date.parse(a.starts_at)||Infinity)-(Date.parse(b.starts_at)||Infinity)
+        )
+      );
+
+    if(!event()){
+      state.eventId = state.events[0]?.id || null;
     }
-  }catch(error){
-    console.error("Supabase",error);
-    status.textContent="Supabase 조회 실패: "+error.message;
-  }finally{scheduleLoading=false;}
+
+    if(state.view==="detail" && !fightById(state.fightId)){
+      state.view = "list";
+    }
+
+    state.error = "";
+    state.loaded = true;
+
+    status.dataset.state = "ok";
+
+    status.textContent =
+      "DB 조회 성공 · 대회 "+
+      state.events.length+
+      "개 / 경기 "+
+      state.events.reduce(
+        (n,e)=>n+e.fights.length,0
+      )+
+      "개";
+
+    render();
+
+  }catch(e){
+
+    state.error = String(e.message);
+
+    status.dataset.state = "error";
+    status.textContent = "DB 조회 실패 · "+state.error;
+
+    if(!state.loaded)render();
+
+  }finally{
+
+    state.loading = false;
+    btn.disabled = false;
+  }
 }
 
-// 앱 설치 이벤트 저장
-window.addEventListener("beforeinstallprompt",event=>{
-  event.preventDefault();
-  installPrompt=event;
+document.addEventListener("click",e=>{
+
+  const b = e.target.closest("button[data-action]");
+
+  if(!b)return;
+
+  const action = b.dataset.action;
+
+  if(action==="refresh"){
+
+    load();
+    return;
+
+  }else if(action==="nav"){
+
+    state.view = b.dataset.target;
+
+    if(state.view==="list"){
+      state.filter = "all";
+    }
+
+  }else if(action==="filter"){
+
+    state.filter = b.dataset.target;
+
+  }else if(action==="detail"){
+
+    state.fightId = b.dataset.id;
+    state.backView = state.view;
+    state.view = "detail";
+
+  }else if(action==="back"){
+
+    state.view = state.backView || "list";
+
+  }else if(action==="toggle"){
+
+    const f = fightById(b.dataset.id);
+
+    if(f)setEnabled(f);
+  }
+
+  render();
 });
 
-window.addEventListener("appinstalled",()=>{
-  installPrompt=null;
+document.addEventListener("change",e=>{
+
+  if(e.target.id==="event-select"){
+
+    state.eventId = e.target.value;
+    state.filter = "all";
+    state.view = "list";
+
+    render();
+  }
 });
 
-function closeInstallGuide(){
-  document.getElementById("installGuide").hidden=true;
+if("serviceWorker" in navigator && location.protocol==="https:"){
+
+  navigator.serviceWorker.getRegistration(location.href)
+
+    .then(reg=>{
+
+      const worker =
+        reg?.active ||
+        reg?.waiting ||
+        reg?.installing;
+
+      if(worker?.scriptURL===new URL("./sw.js",location.href).href){
+        reg.unregister();
+      }
+
+    }).catch(()=>{});
 }
 
-function showInstallGuide(message){
-  document.getElementById("installGuideContent").textContent=message;
-  document.getElementById("installGuide").hidden=false;
-}
-
-async function installUFCAlert(){
-  const installed=
-    window.matchMedia("(display-mode: standalone)").matches||
-    window.navigator.standalone===true;
-
-  if(installed){
-    showInstallGuide(
-      "UFC ALERT가 이미 앱으로 실행되고 있습니다."
-    );
-    return;
-  }
-
-  if(installPrompt){
-    const prompt=installPrompt;
-    installPrompt=null;
-    await prompt.prompt();
-    return;
-  }
-
-  const agent=navigator.userAgent;
-
-  if(/iPhone|iPad|iPod/i.test(agent)){
-    showInstallGuide(
-      "아이폰 설치 방법\n\n"+
-      "1. Safari에서 UFC ALERT 사이트를 엽니다.\n"+
-      "2. 공유 버튼을 누릅니다.\n"+
-      "3. 홈 화면에 추가를 선택합니다.\n"+
-      "4. 추가 버튼을 누릅니다."
-    );
-  }else if(/Android/i.test(agent)){
-    showInstallGuide(
-      "안드로이드 설치 방법\n\n"+
-      "1. Chrome에서 UFC ALERT 사이트를 엽니다.\n"+
-      "2. 오른쪽 위 메뉴를 누릅니다.\n"+
-      "3. 앱 설치 또는 홈 화면에 추가를 선택합니다."
-    );
-  }else{
-    showInstallGuide(
-      "휴대폰 브라우저에서 사이트에 접속한 뒤 "+
-      "메뉴의 앱 설치 또는 홈 화면에 추가를 이용하세요."
-    );
-  }
-}
-
-// HTTPS 환경에서 서비스 워커 등록
-if(
-  "serviceWorker" in navigator &&
-  (location.protocol==="https:"||location.hostname==="localhost")
-){
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker
-      .register("./sw.js")
-      .catch(console.warn);
-  });
-}
-
-// 첫 화면은 UFC 333
 render();
+load();
 
-// 최신 경기 정보는 별도로 불러오기
-loadSchedule();
-
-// 5분마다 데이터 갱신
 setInterval(()=>{
   if(!document.hidden){
-    loadSchedule();
+    load();
   }
 },5*60*1000);
+
 </script>
+
 </body>
 </html>
